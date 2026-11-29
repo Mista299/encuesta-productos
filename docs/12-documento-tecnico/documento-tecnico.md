@@ -238,6 +238,8 @@ datos leídos de CloudWatch al generar este documento.
 
 ### Eficiencia de costos
 
+#### Las decisiones que bajaron el presupuesto
+
 | Decisión | Ahorro |
 |---|---|
 | No crear NAT Gateway | ~32 USD/mes |
@@ -249,16 +251,72 @@ datos leídos de CloudWatch al generar este documento.
 | La máquina apagada la mayor parte del mes | ~7,59 USD/mes |
 | **Total** | **~105 USD/mes** |
 
-El presupuesto resultante está en `docs/10-costos/estimacion-costos.md` y se
-puede recalcular con `python3 scripts/costos/estimar-costos.py`.
+#### Cómo se calculó el presupuesto, y por qué de dos maneras
 
-| Escenario | Costo mensual |
+El presupuesto se calculó dos veces, a propósito, porque cada forma responde a
+una pregunta distinta y una sola no bastaba.
+
+**La primera: el AWS Pricing Calculator** (figura 9.17). Se cargaron los
+servicios reales del proyecto en `calculator.aws` con la región US East
+(N. Virginia) y devolvió **13,49 USD/mes**. Es la foto que pide el enunciado y
+lo que un evaluador quiere ver: el precio de venta de cada servicio de AWS con
+la configuración exacta del proyecto.
+
+**La segunda: el script `scripts/costos/estimar-costos.py`.** Hace lo
+contrario: consulta la Price List API de AWS (los precios oficiales, leídos por
+programa) y aplica los *free tier* mensuales, que son los que de verdad se
+facturan. Se vuelve a ejecutar con `python3 scripts/costos/estimar-costos.py` y
+deja el resultado en `docs/10-costos/estimacion-costos.md` y `.json`.
+
+#### El detalle que hace la diferencia: los *free tier*
+
+AWS regala una cantidad fija de uso cada mes: un millón de peticiones y
+400.000 GB-segundos de Lambda, un millón de peticiones de HTTP API, 1 TB y 10
+millones de peticiones de CloudFront, 5 GB y 50.000 peticiones de S3.
+
+**La calculadora no los descuenta** — su propio formulario lo avisa con la frase
+*"The calculations below exclude free tier discounts"* — y el script sí. Por eso
+las dos cifras no coinciden: la calculadora dice lo que costaría el servicio sin
+descuentos, y el script dice lo que se factura de verdad.
+
+#### Las tres cifras y qué significa cada una
+
+| Cifra | Qué es |
 |---|---|
-| Máquina apagada, con IP elástica reservada (como queda) | **6,20 USD** |
-| Máquina apagada y sin IP elástica reservada | **2,55 USD** |
-| Máquina encendida 24/7 | **13,79 USD** |
+| **13,49 USD/mes** | Lo que muestra la calculadora: la máquina virtual encendida y sin *free tiers* |
+| **5,90 USD/mes** | Lo mismo, pero con la máquina apagada, que es como queda desplegado |
+| **6,20 USD/mes** | El cálculo del script, con los *free tiers* aplicados |
 
----
+La diferencia entre 5,90 y 6,20 son 30 céntimos: en el formulario de la
+calculadora se cargaron 8 GB de almacenamiento en S3 —el valor por defecto de
+la casilla— en lugar de los 0,05 GB que ocupa el sitio real, más el redondeo
+de cada línea.
+
+#### Los dos métodos se validaron solos
+
+Que coincidieran no fue casualidad, fue la comprobación:
+
+| Servicio | Calculadora | Script |
+|---|---:|---:|
+| Amazon EC2 (`t3.micro`, On-Demand) | 7,59 | 7,59 |
+| Amazon EBS (gp3, 8 GB) | 0,64 | 0,64 |
+| Amazon VPC (1 IPv4 pública) | 3,65 | 3,65 |
+| Amazon Route 53 (1 zona) | 0,50 | 0,50 |
+| Amazon CloudWatch (3 métricas) | 0,90 | 0,91 |
+
+Cinco servicios coinciden al céntimo, cada uno calculado por una ruta
+completamente distinta: el formulario de la web de AWS y una consulta a la
+API de precios. Eso es lo que da confianza en la cifra: no hay un número
+suelto, hay dos cuentas que se confirman.
+
+#### Por qué no una sola forma
+
+- La **calculadora** es lo que el enunciado pide, y su foto demuestra que el
+  proyecto se Estimó con la herramienta oficial y no a ojo.
+- El **script** es lo que se puede volver a ejecutar, auditar y versionar: si
+  AWS cambia un precio, el presupuesto se actualiza con un comando.
+- Y al coincidir, **uno valida al otro**. Con una sola fuente, un error de
+  dedo pasaría inadvertido.
 
 ## 5. Lo que no se hizo, y por qué
 

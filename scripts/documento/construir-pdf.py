@@ -336,7 +336,8 @@ el navegador.</p>
                                 "y el presupuesto mensual resultante.",
                                 "Pantallazo real de calculator.aws: región US East (N. Virginia), "
                                 "instancia t3.micro, volumen gp3 de 8 GB, 1.500 invocaciones de Lambda al mes "
-                                "con el free tier incluido, y 1 IP pública en uso."))
+                                "con el free tier incluido, y 1 IP pública en uso. La §4 explica por qué el "
+                                "presupuesto se calcula también con un script y qué significa cada cifra."))
     if calculadora.exists():
         evidencia.append(figura(calculadora.as_uri(),
                                 "<b>Figura 9.18:</b> El detalle de los parámetros cargados servicio por servicio.",
