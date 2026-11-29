@@ -1,0 +1,410 @@
+{
+  "region": "us-east-1",
+  "precios_unitarios": {
+    "ec2_t3_micro_h": 0.0104,
+    "ebs_gp3_gb_mes": 0.08,
+    "eip_h": 0.005,
+    "lambda_req": 2e-07,
+    "lambda_gb_s": 1.66667e-05,
+    "dynamodb_wru": 6.25e-07,
+    "dynamodb_rru": 1.25e-07,
+    "dynamodb_gb_h": 2.5e-07,
+    "apigw_http_req": 1e-06,
+    "s3_gb_mes": 0.023,
+    "s3_put_req": 5e-06,
+    "s3_get_req": 4e-06,
+    "cf_gb": 0.085,
+    "cf_req": 1e-06,
+    "r53_zona_mes": 0.5,
+    "r53_query": 4e-07,
+    "cw_metrica_mes": 0.3,
+    "cw_logs_gb_mes": 0.03,
+    "sns_topic_mes": 0.5,
+    "acm_cert": 0.0
+  },
+  "free_tier_aplicado": {
+    "lambda_req": 1000000,
+    "lambda_gb_s": 400000,
+    "apigw_http_req": 1000000,
+    "cf_gb": 1024,
+    "cf_req": 10000000,
+    "s3_gb_mes": 5,
+    "s3_put_req": 50000,
+    "s3_get_req": 20000,
+    "r53_query": 10000000,
+    "acm_cert": 100
+  },
+  "volumenes_mensuales": {
+    "votos_mes": 500,
+    "lecturas_mes": 1000,
+    "lambda_duracion_s": 0.3,
+    "lambda_memoria_gb": 0.5,
+    "ddb_gb": 0.1,
+    "s3_gb": 0.05,
+    "s3_peticiones": 2000,
+    "cf_gb": 0.05,
+    "cf_peticiones": 2000,
+    "r53_consultas": 500,
+    "cw_metricas": 3,
+    "cw_logs_gb": 0.2,
+    "sns_topics": 1,
+    "ec2_horas": 730
+  },
+  "escenarios": {
+    "maquina_apagada_con_ip_elastica": {
+      "total_usd_mes": 6.2,
+      "lineas": [
+        {
+          "servicio": "Amazon EC2",
+          "concepto": "Instancia t3.micro APAGADA",
+          "unidad": "hora",
+          "cantidad": 0,
+          "usd_unitario": 0.0104,
+          "usd_mensual": 0.0,
+          "nota": "El PDF permite dejarla apagada: no se cobra la instancia."
+        },
+        {
+          "servicio": "Amazon EBS",
+          "concepto": "Volumen gp3 de 8 GB",
+          "unidad": "GB-mes",
+          "cantidad": 8,
+          "usd_unitario": 0.08,
+          "usd_mensual": 0.64,
+          "nota": "Se cobra aunque la maquina este apagada."
+        },
+        {
+          "servicio": "Amazon VPC",
+          "concepto": "IP elastica asociada",
+          "unidad": "hora",
+          "cantidad": 730,
+          "usd_unitario": 0.005,
+          "usd_mensual": 3.65,
+          "nota": "Liberarla con `aws ec2 release-address` ahorra 3,65 USD/mes."
+        },
+        {
+          "servicio": "AWS Lambda",
+          "concepto": "Peticiones a la Lambda",
+          "unidad": "peticion",
+          "cantidad": 0.0,
+          "usd_unitario": 2e-07,
+          "usd_mensual": 0.0,
+          "nota": "El free tier cubre 1 M de peticiones al mes."
+        },
+        {
+          "servicio": "AWS Lambda",
+          "concepto": "Tiempo de ejecucion (GB-segundos)",
+          "unidad": "GB-s",
+          "cantidad": 0.0,
+          "usd_unitario": 1.66667e-05,
+          "usd_mensual": 0.0,
+          "nota": "El free tier cubre 400 000 GB-segundos al mes."
+        },
+        {
+          "servicio": "Amazon API Gateway",
+          "concepto": "Peticiones a la HTTP API",
+          "unidad": "peticion",
+          "cantidad": 0.0,
+          "usd_unitario": 1e-06,
+          "usd_mensual": 0.0,
+          "nota": "La HTTP API no cobra el primer millon de peticiones al mes."
+        },
+        {
+          "servicio": "Amazon DynamoDB",
+          "concepto": "Escrituras",
+          "unidad": "WRU",
+          "cantidad": 500,
+          "usd_unitario": 6.25e-07,
+          "usd_mensual": 0.0003,
+          "nota": "Tabla de votos, en modo on-demand."
+        },
+        {
+          "servicio": "Amazon DynamoDB",
+          "concepto": "Lecturas",
+          "unidad": "RRU",
+          "cantidad": 1000,
+          "usd_unitario": 1.25e-07,
+          "usd_mensual": 0.0001,
+          "nota": "Consultas de resultados y actividad."
+        },
+        {
+          "servicio": "Amazon DynamoDB",
+          "concepto": "Almacenamiento",
+          "unidad": "GB-mes",
+          "cantidad": 0.1,
+          "usd_unitario": 0.0001825,
+          "usd_mensual": 0.0,
+          "nota": "0,1 GB durante 730 horas."
+        },
+        {
+          "servicio": "Amazon S3",
+          "concepto": "Almacenamiento del frontend",
+          "unidad": "GB-mes",
+          "cantidad": 0.0,
+          "usd_unitario": 0.023,
+          "usd_mensual": 0.0,
+          "nota": "El free tier cubre 5 GB."
+        },
+        {
+          "servicio": "Amazon S3",
+          "concepto": "Peticiones al bucket",
+          "unidad": "peticion",
+          "cantidad": 0.0,
+          "usd_unitario": 5e-06,
+          "usd_mensual": 0.0,
+          "nota": "Subidas y lecturas de archivos."
+        },
+        {
+          "servicio": "Amazon CloudFront",
+          "concepto": "Transferencia hacia el navegador",
+          "unidad": "GB",
+          "cantidad": 0.0,
+          "usd_unitario": 0.085,
+          "usd_mensual": 0.0,
+          "nota": "El free tier cubre 1 TB al mes."
+        },
+        {
+          "servicio": "Amazon CloudFront",
+          "concepto": "Peticiones HTTPS",
+          "unidad": "peticion",
+          "cantidad": 0.0,
+          "usd_unitario": 1e-06,
+          "usd_mensual": 0.0,
+          "nota": "El free tier cubre 10 M al mes."
+        },
+        {
+          "servicio": "Amazon Route 53",
+          "concepto": "Zona alojada del dominio",
+          "unidad": "zona-mes",
+          "cantidad": 1,
+          "usd_unitario": 0.5,
+          "usd_mensual": 0.5,
+          "nota": "La zona ya incluye 1 M de consultas al mes."
+        },
+        {
+          "servicio": "Amazon Route 53",
+          "concepto": "Consultas DNS",
+          "unidad": "consulta",
+          "cantidad": 0.0,
+          "usd_unitario": 4e-07,
+          "usd_mensual": 0.0,
+          "nota": "Incluidas en el costo de la zona."
+        },
+        {
+          "servicio": "Amazon CloudWatch",
+          "concepto": "Metricas propias del proyecto",
+          "unidad": "metrica",
+          "cantidad": 3,
+          "usd_unitario": 0.3,
+          "usd_mensual": 0.9,
+          "nota": "Las metricas nativas de Lambda no se cobran."
+        },
+        {
+          "servicio": "Amazon CloudWatch",
+          "concepto": "Almacenamiento de logs",
+          "unidad": "GB-mes",
+          "cantidad": 0.2,
+          "usd_unitario": 0.03,
+          "usd_mensual": 0.006,
+          "nota": "Retencion de 14 dias."
+        },
+        {
+          "servicio": "Amazon SNS",
+          "concepto": "Topic de notificaciones de alarmas",
+          "unidad": "topic-mes",
+          "cantidad": 1,
+          "usd_unitario": 0.5,
+          "usd_mensual": 0.5,
+          "nota": "Se puede eliminar si no se quiere notificar."
+        },
+        {
+          "servicio": "AWS Certificate Manager",
+          "concepto": "Certificado gestionado",
+          "unidad": "certificado",
+          "cantidad": 0.0,
+          "usd_unitario": 0.0,
+          "usd_mensual": 0.0,
+          "nota": "Gratis con ACM."
+        }
+      ]
+    },
+    "maquina_apagada_sin_ip_elastica": {
+      "total_usd_mes": 2.55
+    },
+    "maquina_encendida_24_7": {
+      "total_usd_mes": 13.79,
+      "lineas": [
+        {
+          "servicio": "Amazon EC2",
+          "concepto": "Instancia t3.micro (Linux) encendida 24/7",
+          "unidad": "hora",
+          "cantidad": 730,
+          "usd_unitario": 0.0104,
+          "usd_mensual": 7.592,
+          "nota": "730 h/mes"
+        },
+        {
+          "servicio": "Amazon EBS",
+          "concepto": "Volumen gp3 de 8 GB",
+          "unidad": "GB-mes",
+          "cantidad": 8,
+          "usd_unitario": 0.08,
+          "usd_mensual": 0.64,
+          "nota": "Se cobra aunque la maquina este apagada."
+        },
+        {
+          "servicio": "Amazon VPC",
+          "concepto": "IP elastica asociada",
+          "unidad": "hora",
+          "cantidad": 730,
+          "usd_unitario": 0.005,
+          "usd_mensual": 3.65,
+          "nota": "Liberarla con `aws ec2 release-address` ahorra 3,65 USD/mes."
+        },
+        {
+          "servicio": "AWS Lambda",
+          "concepto": "Peticiones a la Lambda",
+          "unidad": "peticion",
+          "cantidad": 0.0,
+          "usd_unitario": 2e-07,
+          "usd_mensual": 0.0,
+          "nota": "El free tier cubre 1 M de peticiones al mes."
+        },
+        {
+          "servicio": "AWS Lambda",
+          "concepto": "Tiempo de ejecucion (GB-segundos)",
+          "unidad": "GB-s",
+          "cantidad": 0.0,
+          "usd_unitario": 1.66667e-05,
+          "usd_mensual": 0.0,
+          "nota": "El free tier cubre 400 000 GB-segundos al mes."
+        },
+        {
+          "servicio": "Amazon API Gateway",
+          "concepto": "Peticiones a la HTTP API",
+          "unidad": "peticion",
+          "cantidad": 0.0,
+          "usd_unitario": 1e-06,
+          "usd_mensual": 0.0,
+          "nota": "La HTTP API no cobra el primer millon de peticiones al mes."
+        },
+        {
+          "servicio": "Amazon DynamoDB",
+          "concepto": "Escrituras",
+          "unidad": "WRU",
+          "cantidad": 500,
+          "usd_unitario": 6.25e-07,
+          "usd_mensual": 0.0003,
+          "nota": "Tabla de votos, en modo on-demand."
+        },
+        {
+          "servicio": "Amazon DynamoDB",
+          "concepto": "Lecturas",
+          "unidad": "RRU",
+          "cantidad": 1000,
+          "usd_unitario": 1.25e-07,
+          "usd_mensual": 0.0001,
+          "nota": "Consultas de resultados y actividad."
+        },
+        {
+          "servicio": "Amazon DynamoDB",
+          "concepto": "Almacenamiento",
+          "unidad": "GB-mes",
+          "cantidad": 0.1,
+          "usd_unitario": 0.0001825,
+          "usd_mensual": 0.0,
+          "nota": "0,1 GB durante 730 horas."
+        },
+        {
+          "servicio": "Amazon S3",
+          "concepto": "Almacenamiento del frontend",
+          "unidad": "GB-mes",
+          "cantidad": 0.0,
+          "usd_unitario": 0.023,
+          "usd_mensual": 0.0,
+          "nota": "El free tier cubre 5 GB."
+        },
+        {
+          "servicio": "Amazon S3",
+          "concepto": "Peticiones al bucket",
+          "unidad": "peticion",
+          "cantidad": 0.0,
+          "usd_unitario": 5e-06,
+          "usd_mensual": 0.0,
+          "nota": "Subidas y lecturas de archivos."
+        },
+        {
+          "servicio": "Amazon CloudFront",
+          "concepto": "Transferencia hacia el navegador",
+          "unidad": "GB",
+          "cantidad": 0.0,
+          "usd_unitario": 0.085,
+          "usd_mensual": 0.0,
+          "nota": "El free tier cubre 1 TB al mes."
+        },
+        {
+          "servicio": "Amazon CloudFront",
+          "concepto": "Peticiones HTTPS",
+          "unidad": "peticion",
+          "cantidad": 0.0,
+          "usd_unitario": 1e-06,
+          "usd_mensual": 0.0,
+          "nota": "El free tier cubre 10 M al mes."
+        },
+        {
+          "servicio": "Amazon Route 53",
+          "concepto": "Zona alojada del dominio",
+          "unidad": "zona-mes",
+          "cantidad": 1,
+          "usd_unitario": 0.5,
+          "usd_mensual": 0.5,
+          "nota": "La zona ya incluye 1 M de consultas al mes."
+        },
+        {
+          "servicio": "Amazon Route 53",
+          "concepto": "Consultas DNS",
+          "unidad": "consulta",
+          "cantidad": 0.0,
+          "usd_unitario": 4e-07,
+          "usd_mensual": 0.0,
+          "nota": "Incluidas en el costo de la zona."
+        },
+        {
+          "servicio": "Amazon CloudWatch",
+          "concepto": "Metricas propias del proyecto",
+          "unidad": "metrica",
+          "cantidad": 3,
+          "usd_unitario": 0.3,
+          "usd_mensual": 0.9,
+          "nota": "Las metricas nativas de Lambda no se cobran."
+        },
+        {
+          "servicio": "Amazon CloudWatch",
+          "concepto": "Almacenamiento de logs",
+          "unidad": "GB-mes",
+          "cantidad": 0.2,
+          "usd_unitario": 0.03,
+          "usd_mensual": 0.006,
+          "nota": "Retencion de 14 dias."
+        },
+        {
+          "servicio": "Amazon SNS",
+          "concepto": "Topic de notificaciones de alarmas",
+          "unidad": "topic-mes",
+          "cantidad": 1,
+          "usd_unitario": 0.5,
+          "usd_mensual": 0.5,
+          "nota": "Se puede eliminar si no se quiere notificar."
+        },
+        {
+          "servicio": "AWS Certificate Manager",
+          "concepto": "Certificado gestionado",
+          "unidad": "certificado",
+          "cantidad": 0.0,
+          "usd_unitario": 0.0,
+          "usd_mensual": 0.0,
+          "nota": "Gratis con ACM."
+        }
+      ]
+    }
+  }
+}

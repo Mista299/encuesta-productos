@@ -1,0 +1,807 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  Encuesta de Productos — arquitectura serverless en AWS.
+  Proyecto final de Cloud Computing 2026-II (UDEA).
+
+  IMPORTANTE: el despliegue REAL de este proyecto se hizo con los scripts de
+  AWS CLI que estan en `infra/scripts/deploy/`. Esta plantilla declara los
+  MISMOS recursos de forma declarativa: sirve como el entregable "archivos de
+  IaC" del PDF y como forma de reproducir la infraestructura en otra cuenta.
+  Los nombres, CIDR, zonas, politicas IAM, metricas y alarmas son los mismos.
+
+Metadata:
+  AWS::CloudFormation::Interface:
+    ParameterGroups:
+      - Label: {default: Identificacion}
+        Parameters: [ProjectName, Stage]
+      - Label: {default: Red}
+        Parameters: [AdminIp]
+      - Label: {default: Dominio (opcional)}
+        Parameters: [DomainName]
+
+Parameters:
+  ProjectName:
+    Type: String
+    Default: academia-olimpo
+    Description: Prefijo de todos los nombres de recursos.
+
+  Stage:
+    Type: String
+    Default: dev
+    AllowedValues: [dev, prod]
+    Description: Entorno de despliegue.
+
+  AdminIp:
+    Type: String
+    Default: 190.68.203.61
+    Description: IP publica del administrador (unica que puede entrar por SSH).
+
+  DomainName:
+    Type: String
+    Default: ''
+    Description: >
+      Dominio propio (por ejemplo app.academia-olimpo.app). Si se deja vacio,
+      el sitio se publica en el dominio de CloudFront y se usa el certificado
+      gestionado por AWS. Rellenarlo activa el dominio propio, pero el dominio
+      debe estar registrado y apuntando a los nameservers de Route 53.
+
+Conditions:
+  # Con dominio propio se usa un certificado de ACM; sin el, el certificado
+  # gestionado de CloudFront (gratis y automatico).
+  ConDominio: !Not [!Equals [!Ref DomainName, '']]
+
+Globals:
+  Function:
+    Runtime: python3.12
+    # El codigo no tiene dependencias: solo boto3, que ya viene en el runtime.
+    # Asi el artefacto pesa unos KB y el arranque en frio es minimo.
+    Architectures: [x86_64]
+
+Resources:
+
+  # ==========================================================================
+  # RED — VPC, subredes, tablas de ruteo y grupos de seguridad
+  # ==========================================================================
+  Vpc:
+    Type: AWS::EC2::VPC
+    Properties:
+      CidrBlock: 10.20.0.0/16
+      EnableDnsHostnames: true
+      EnableDnsSupport: true
+      Tags:
+        - {Key: Name, Value: !Sub '${ProjectName}-vpc'}
+        - {Key: Project, Value: !Ref ProjectName}
+
+  InternetGateway:
+    Type: AWS::EC2::InternetGateway
+    Properties:
+      Tags:
+        - {Key: Name, Value: !Sub '${ProjectName}-igw'}
+
+  GatewayAttachment:
+    Type: AWS::EC2::VPCGatewayAttachment
+    Properties:
+      VpcId: !Ref Vpc
+      InternetGatewayId: !Ref InternetGateway
+
+  SubredPublica:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref Vpc
+      CidrBlock: 10.20.0.0/24
+      AvailabilityZone: us-east-1a
+      MapPublicIpOnLaunch: true
+      Tags:
+        - {Key: Name, Value: !Sub '${ProjectName}-public-a'}
+        - {Key: Tier, Value: public}
+
+  # Subredes privadas reservadas: hoy no alojan recursos porque el proyecto
+  # no usa bases de datos gestionadas. Quedan listas para un RDS futuro.
+  SubredPrivadaB:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref Vpc
+      CidrBlock: 10.20.1.0/24
+      AvailabilityZone: us-east-1b
+      Tags:
+        - {Key: Name, Value: !Sub '${ProjectName}-private-b'}
+        - {Key: Tier, Value: private}
+
+  SubredPrivadaC:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref Vpc
+      CidrBlock: 10.20.2.0/24
+      AvailabilityZone: us-east-1c
+      Tags:
+        - {Key: Name, Value: !Sub '${ProjectName}-private-c'}
+        - {Key: Tier, Value: private}
+
+  TablaRuteoPublica:
+    Type: AWS::EC2::RouteTable
+    Properties:
+      VpcId: !Ref Vpc
+      Tags:
+        - {Key: Name, Value: !Sub '${ProjectName}-rt-public'}
+
+  RutaPorDefecto:
+    Type: AWS::EC2::Route
+    DependsOn: GatewayAttachment
+    Properties:
+      RouteTableId: !Ref TablaRuteoPublica
+      DestinationCidrBlock: 0.0.0.0/0
+      GatewayId: !Ref InternetGateway
+
+  # Tabla privada SIN ruta por defecto: los recursos que vivan ahi no salen
+  # a internet. Es la forma de aislar sin pagar un NAT Gateway (~32 USD/mes).
+  TablaRuteoPrivada:
+    Type: AWS::EC2::RouteTable
+    Properties:
+      VpcId: !Ref Vpc
+      Tags:
+        - {Key: Name, Value: !Sub '${ProjectName}-rt-private'}
+
+  AsociacionPublica:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties: {SubnetId: !Ref SubredPublica, RouteTableId: !Ref TablaRuteoPublica}
+  AsociacionPrivadaB:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties: {SubnetId: !Ref SubredPrivadaB, RouteTableId: !Ref TablaRuteoPrivada}
+  AsociacionPrivadaC:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties: {SubnetId: !Ref SubredPrivadaC, RouteTableId: !Ref TablaRuteoPrivada}
+
+  # --- Grupos de seguridad ---------------------------------------------------
+  SgMaquina:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupName: !Sub '${ProjectName}-sg-bot'
+      GroupDescription: Maquina virtual de pruebas
+      VpcId: !Ref Vpc
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 22
+          ToPort: 22
+          CidrIp: !Sub '${AdminIp}/32'
+          Description: SSH solo desde el administrador
+      SecurityGroupEgress:
+        - IpProtocol: tcp
+          FromPort: 443
+          ToPort: 443
+          CidrIp: 0.0.0.0/0
+          Description: HTTPS
+      Tags:
+        - {Key: Name, Value: !Sub '${ProjectName}-sg-bot'}
+
+  SgLambda:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupName: !Sub '${ProjectName}-sg-lambda'
+      GroupDescription: Lambda de la API (sin entradas)
+      VpcId: !Ref Vpc
+      SecurityGroupEgress:
+        - IpProtocol: tcp
+          FromPort: 443
+          ToPort: 443
+          CidrIp: 0.0.0.0/0
+      Tags:
+        - {Key: Name, Value: !Sub '${ProjectName}-sg-lambda'}
+
+  SgBaseDatos:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupName: !Sub '${ProjectName}-sg-db'
+      GroupDescription: Reservado para una base de datos privada
+      VpcId: !Ref Vpc
+      Tags:
+        - {Key: Name, Value: !Sub '${ProjectName}-sg-db'}
+
+  # ==========================================================================
+  # ALMACENAMIENTO — S3 (frontend) y DynamoDB (votos y catalogo)
+  # ==========================================================================
+  BucketFrontend:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub '${ProjectName}-frontend'
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        IgnorePublicAcls: true
+        BlockPublicPolicy: true
+        RestrictPublicBuckets: true
+      VersioningConfiguration: {Status: Enabled}
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault: {SSEAlgorithm: AES256}
+      CorsConfiguration:
+        CorsRules:
+          - AllowedHeaders: ['*']
+            AllowedMethods: [GET, HEAD]
+            AllowedOrigins: [!If [ConDominio, !Sub 'https://${DomainName}', 'https://localhost']]
+            ExposedHeaders: [ETag]
+            MaxAge: 3000
+      Tags:
+        - {Key: Name, Value: !Sub '${ProjectName}-frontend'}
+        - {Key: Project, Value: !Ref ProjectName}
+
+  TablaVotos:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub '${ProjectName}-votos'
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - {AttributeName: votoId, AttributeType: S}
+      KeySchema:
+        - {AttributeName: votoId, KeyType: HASH}
+      Tags:
+        - {Key: Name, Value: !Sub '${ProjectName}-votos'}
+
+  TablaCatalogo:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub '${ProjectName}-catalogo'
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - {AttributeName: productoId, AttributeType: S}
+      KeySchema:
+        - {AttributeName: productoId, KeyType: HASH}
+      Tags:
+        - {Key: Name, Value: !Sub '${ProjectName}-catalogo'}
+
+  # ==========================================================================
+  # IAM — minimo privilegio: cada permiso acotado al ARN del recurso
+  # ==========================================================================
+  RolLambdaApi:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub '${ProjectName}-lambda-role'
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: {Service: lambda.amazonaws.com}
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: AccesoApiEncuesta
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Sid: Logs
+                Effect: Allow
+                Action: [logs:CreateLogStream, logs:PutLogEvents]
+                Resource: !Sub 'arn:aws:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/${ProjectName}-api:*'
+              - Sid: Votos
+                Effect: Allow
+                Action: [dynamodb:PutItem, dynamodb:GetItem, dynamodb:Scan, dynamodb:Query, dynamodb:UpdateItem, dynamodb:DeleteItem]
+                Resource: !GetAtt TablaVotos.Arn
+              - Sid: Catalogo
+                Effect: Allow
+                Action: [dynamodb:GetItem, dynamodb:Scan, dynamodb:Query]
+                Resource: !GetAtt TablaCatalogo.Arn
+              - Sid: MetricasPropias
+                Effect: Allow
+                Action: [cloudwatch:PutMetricData]
+                Resource: '*'
+                Condition:
+                  StringEquals: {cloudwatch:namespace: EncuestaCloud}
+      Tags:
+        - {Key: Project, Value: !Ref ProjectName}
+
+  RolLambdaCatalogo:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub '${ProjectName}-catalogo-role'
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: {Service: lambda.amazonaws.com}
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: AccesoCatalogo
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Sid: Logs
+                Effect: Allow
+                Action: [logs:CreateLogStream, logs:PutLogEvents]
+                Resource: !Sub 'arn:aws:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/${ProjectName}-catalogo:*'
+              - Sid: SoloLasSubidas
+                Effect: Allow
+                Action: [s3:GetObject]
+                Resource: !Sub '${BucketFrontend.Arn}/subidas/*'
+              - Sid: EscribirCatalogo
+                Effect: Allow
+                Action: [dynamodb:PutItem, dynamodb:UpdateItem]
+                Resource: !GetAtt TablaCatalogo.Arn
+      Tags:
+        - {Key: Project, Value: !Ref ProjectName}
+
+  RolMaquina:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub '${ProjectName}-ec2-role'
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: {Service: ec2.amazonaws.com}
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: AccesoMinimoEC2
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Sid: Logs
+                Effect: Allow
+                Action: [logs:CreateLogStream, logs:PutLogEvents, logs:CreateLogGroup]
+                Resource: !Sub 'arn:aws:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/academia/ec2-pruebas:*'
+      Tags:
+        - {Key: Project, Value: !Ref ProjectName}
+
+  PerfilInstancia:
+    Type: AWS::IAM::InstanceProfile
+    Properties:
+      InstanceProfileName: !Sub '${ProjectName}-ec2-role'
+      Roles: [!Ref RolMaquina]
+
+  RolAccesoBucket:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub '${ProjectName}-oac-role'
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: {Service: cloudfront.amazonaws.com}
+            Action: sts:AssumeRole
+            Condition:
+              StringEquals: {aws:SourceAccount: !Ref AWS::AccountId}
+      Policies:
+        - PolicyName: AccesoFrontendCloudFront
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: [s3:GetObject]
+                Resource: !Sub '${BucketFrontend.Arn}/*'
+      Tags:
+        - {Key: Project, Value: !Ref ProjectName}
+
+  # ==========================================================================
+  # FUNCIONES LAMBDA
+  # ==========================================================================
+  LambdaApi:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub '${ProjectName}-api'
+      CodeUri: ../backend/lambda_api/
+      Handler: lambda_api.handler.lambda_handler
+      Role: !GetAtt RolLambdaApi.Arn
+      MemorySize: 512
+      Timeout: 30
+      Description: API de la Encuesta de Productos (formulario -> API -> DynamoDB -> respuesta)
+      Environment:
+        Variables:
+          TABLA_VOTOS: !Ref TablaVotos
+          TABLA_CATALOGO: !Ref TablaCatalogo
+          CW_NAMESPACE: EncuestaCloud
+          PYTHONUNBUFFERED: '1'
+      LoggingConfig:
+        LogGroup: !Ref LogGroupApi
+        LogFormat: JSON
+
+  LambdaCatalogo:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub '${ProjectName}-catalogo'
+      CodeUri: ../backend/lambda_catalogo/
+      Handler: lambda_catalogo.handler.lambda_handler
+      Role: !GetAtt RolLambdaCatalogo.Arn
+      MemorySize: 256
+      Timeout: 30
+      Description: Procesa los catalogos CSV subidos a S3 y los guarda en DynamoDB
+      Environment:
+        Variables:
+          BUCKET_CATALOGOS: !Ref BucketFrontend
+          TABLA_CATALOGO: !Ref TablaCatalogo
+          PYTHONUNBUFFERED: '1'
+      LoggingConfig:
+        LogGroup: !Ref LogGroupCatalogo
+        LogFormat: JSON
+      Events:
+        # Disparador de almacenamiento: un objeto nuevo en el prefijo subidas/
+        # dispara la funcion. Es la segunda forma de disparar Lambda que pide
+        # el PDF (ademas del evento HTTP de la API).
+        SubidasCatalogo:
+          Type: S3
+          Properties:
+            Bucket: !Ref BucketFrontend
+            Events: s3:ObjectCreated:*
+            Filter:
+              S3Key:
+                Rules:
+                  - Name: prefix
+                    Value: subidas/
+
+  # ==========================================================================
+  # API GATEWAY (HTTP API)
+  # ==========================================================================
+  HttpApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      StageName: '$default'
+      Description: API de la Encuesta de Productos
+      CorsConfiguration:
+        AllowOrigins:
+          - !If [ConDominio, !Sub 'https://${DomainName}', 'https://localhost']
+          - http://localhost:8000
+          - http://localhost:8099
+        AllowMethods: [GET, POST, OPTIONS]
+        AllowHeaders: [Content-Type, Authorization]
+        MaxAge: 3600
+      DefinitionBody:
+        openapi: 3.0.1
+        info:
+          title: Encuesta de Productos API
+          version: 1.0.0
+        paths:
+          /votos:
+            post:
+              x-amazon-apigateway-integration:
+                type: aws_proxy
+                httpMethod: POST
+                uri: !Sub 'arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${LambdaApi.Arn}/invocations'
+                payloadFormatVersion: '2.0'
+              responses: {'200': {description: Voto registrado}}
+            get:
+              x-amazon-apigateway-integration:
+                type: aws_proxy
+                httpMethod: POST
+                uri: !Sub 'arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${LambdaApi.Arn}/invocations'
+                payloadFormatVersion: '2.0'
+              responses: {'200': {description: Votos recientes}}
+          /resultados:
+            get:
+              x-amazon-apigateway-integration:
+                type: aws_proxy
+                httpMethod: POST
+                uri: !Sub 'arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${LambdaApi.Arn}/invocations'
+                payloadFormatVersion: '2.0'
+              responses: {'200': {description: Ranking}}
+          /catalogo:
+            get:
+              x-amazon-apigateway-integration:
+                type: aws_proxy
+                httpMethod: POST
+                uri: !Sub 'arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${LambdaApi.Arn}/invocations'
+                payloadFormatVersion: '2.0'
+              responses: {'200': {description: Catalogo de productos}}
+          /salud:
+            get:
+              x-amazon-apigateway-integration:
+                type: aws_proxy
+                httpMethod: POST
+                uri: !Sub 'arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${LambdaApi.Arn}/invocations'
+                payloadFormatVersion: '2.0'
+              responses: {'200': {description: Estado del servicio}}
+
+  # ==========================================================================
+  # EDGE — CloudFront con Origin Access Control, ACM y Route 53
+  # ==========================================================================
+  OriginAccessControl:
+    Type: AWS::CloudFront::OriginAccessControl
+    Properties:
+      OriginAccessControlConfig:
+        Name: !Sub '${ProjectName}-oac'
+        Description: Acceso de CloudFront al bucket privado del frontend
+        OriginAccessControlOriginType: s3
+        SigningBehavior: always
+        SigningProtocol: sigv4
+
+  # Politica del bucket: con OAC el acceso lo concede el SERVICIO de
+  # CloudFront, acotado a esta distribucion. El bucket sigue siendo privado.
+  PoliticaBucket:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref BucketFrontend
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: PermitirCloudFrontOAC
+            Effect: Allow
+            Principal: {Service: cloudfront.amazonaws.com}
+            Action: s3:GetObject
+            Resource: !Sub '${BucketFrontend.Arn}/*'
+            Condition:
+              StringEquals:
+                AWS:SourceArn: !Sub 'arn:aws:cloudfront::${AWS::AccountId}:distribution/${Distribucion}'
+
+  Certificado:
+    Type: AWS::CertificateManager::Certificate
+    Condition: ConDominio
+    Properties:
+      DomainName: !Ref DomainName
+      ValidationMethod: DNS
+
+  Distribucion:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        Comment: !Sub '${ProjectName} frontend'
+        Enabled: true
+        DefaultRootObject: index.html
+        Origins:
+          - Id: frontend-s3
+            DomainName: !Sub '${BucketFrontend}.s3.${AWS::Region}.amazonaws.com'
+            OriginAccessControlId: !Ref OriginAccessControl
+            S3OriginConfig: {OriginAccessIdentity: ''}
+        DefaultCacheBehavior:
+          TargetOriginId: frontend-s3
+          ViewerProtocolPolicy: redirect-to-https
+          Compress: true
+          CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6
+          ResponseHeadersPolicyId: 67f7725c-6f97-4210-82d7-5512b31e9d03
+        ViewerCertificate: !If
+          - ConDominio
+          - ACMCertificateArn: !Ref Certificado
+            SslSupportMethod: sni-only
+            MinimumProtocolVersion: TLSv1.2_2021
+            CertificateSource: acm
+          - CloudFrontDefaultCertificate: true
+
+  ZonaAlojada:
+    Type: AWS::Route53::HostedZone
+    Condition: ConDominio
+    Properties:
+      Name: !Sub '${DomainName}'
+      HostedZoneConfig: {Comment: Zona del proyecto Encuesta de Productos}
+
+  RegistroAlias:
+    Type: AWS::Route53::RecordSet
+    Condition: ConDominio
+    Properties:
+      HostedZoneId: !Ref ZonaAlojada
+      Name: !Ref DomainName
+      Type: A
+      AliasTarget:
+        HostedZoneId: Z2FDTNDATAQYW2
+        DNSName: !GetAtt Distribucion.DomainName
+        EvaluateTargetHealth: false
+
+  # ==========================================================================
+  # OBSERVABILIDAD — logs, topic de alarmas, alarmas y tablero
+  # ==========================================================================
+  LogGroupApi:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/${ProjectName}-api'
+      RetentionInDays: 14
+
+  LogGroupCatalogo:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/${ProjectName}-catalogo'
+      RetentionInDays: 14
+
+  LogGroupMaquina:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /aws/academia/ec2-pruebas
+      RetentionInDays: 14
+
+  TopicAlarmas:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: !Sub '${ProjectName}-alarmas'
+      Tags:
+        - {Key: Project, Value: !Ref ProjectName}
+
+  AlarmaErroresLambda:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: LambdaErrores
+      AlarmDescription: La Lambda de la API lanzo errores.
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions: [{Name: FunctionName, Value: !Ref LambdaApi}]
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref TopicAlarmas]
+      OKActions: [!Ref TopicAlarmas]
+
+  AlarmaThrottlesLambda:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: LambdaThrottles
+      AlarmDescription: La Lambda esta siendo limitada.
+      Namespace: AWS/Lambda
+      MetricName: Throttles
+      Dimensions: [{Name: FunctionName, Value: !Ref LambdaApi}]
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref TopicAlarmas]
+      OKActions: [!Ref TopicAlarmas]
+
+  AlarmaLatenciaLambda:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: LambdaLatenciaAlta
+      AlarmDescription: El percentil 95 de duracion supera 3 segundos.
+      Namespace: AWS/Lambda
+      MetricName: Duration
+      Dimensions: [{Name: FunctionName, Value: !Ref LambdaApi}]
+      ExtendedStatistic: p95
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 3000
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref TopicAlarmas]
+      OKActions: [!Ref TopicAlarmas]
+
+  AlarmaErroresCatalogo:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: CatalogoErrores
+      AlarmDescription: La Lambda que procesa los catalogos subidos a S3 fallo.
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions: [{Name: FunctionName, Value: !Ref LambdaCatalogo}]
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref TopicAlarmas]
+      OKActions: [!Ref TopicAlarmas]
+
+  AlarmaVotosFallidos:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: VotosFallidos
+      AlarmDescription: "Muchos votos rechazados: puede ser un cliente roto o un abuso."
+      Namespace: EncuestaCloud
+      MetricName: VotosFallidos
+      Dimensions: [{Name: Servicio, Value: encuesta-api}]
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 20
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref TopicAlarmas]
+      OKActions: [!Ref TopicAlarmas]
+
+  Tablero:
+    Type: AWS::CloudWatch::Dashboard
+    Properties:
+      DashboardName: !Sub '${ProjectName}-dashboard'
+      DashboardBody: !Sub |
+        {
+          "widgets": [
+            {"type": "metric", "x": 0, "y": 0, "width": 12, "height": 6,
+             "properties": {
+               "title": "Invocaciones de la API (5 min)",
+               "region": "${AWS::Region}",
+               "metrics": [
+                 ["AWS/Lambda", "Invocations", "FunctionName", "${ProjectName}-api"],
+                 ["AWS/Lambda", "Errors", "FunctionName", "${ProjectName}-api"]
+               ],
+               "view": "timeSeries", "stat": "Sum", "period": 300
+             }},
+            {"type": "metric", "x": 12, "y": 0, "width": 12, "height": 6,
+             "properties": {
+               "title": "Duracion de la invocacion",
+               "region": "${AWS::Region}",
+               "metrics": [["AWS/Lambda", "Duration", "FunctionName", "${ProjectName}-api"]],
+               "view": "timeSeries", "stat": "Average", "period": 300
+             }},
+            {"type": "metric", "x": 0, "y": 6, "width": 12, "height": 6,
+             "properties": {
+               "title": "Votos registrados y votos fallidos",
+               "region": "${AWS::Region}",
+               "metrics": [
+                 ["EncuestaCloud", "VotosRegistrados", "Servicio", "encuesta-api"],
+                 ["EncuestaCloud", "VotosFallidos", "Servicio", "encuesta-api"]
+               ],
+               "view": "timeSeries", "stat": "Sum", "period": 300
+             }},
+            {"type": "metric", "x": 12, "y": 6, "width": 12, "height": 6,
+             "properties": {
+               "title": "Consumo de DynamoDB (tabla de votos)",
+               "region": "${AWS::Region}",
+               "metrics": [
+                 ["AWS/DynamoDB", "ConsumedWriteCapacityUnits", "TableName", "${ProjectName}-votos"],
+                 ["AWS/DynamoDB", "ConsumedReadCapacityUnits", "TableName", "${ProjectName}-votos"]
+               ],
+               "view": "timeSeries", "stat": "Sum", "period": 300
+             }}
+          ]
+        }
+
+  # ==========================================================================
+  # MAQUINA VIRTUAL DE PRUEBAS
+  # ==========================================================================
+  MaquinaPruebas:
+    Type: AWS::EC2::Instance
+    Properties:
+      InstanceType: t3.micro
+      ImageId: !Ref ParametroAmiUbuntu
+      SubnetId: !Ref SubredPublica
+      SecurityGroupIds: [!Ref SgMaquina]
+      IamInstanceProfile: !Ref PerfilInstancia
+      # Al apagar la instancia el proyecto sigue funcionando: es la maquina de
+      # pruebas, no parte del flujo de votacion. El PDF permite dejarla apagada.
+      Tags:
+        - {Key: Name, Value: !Sub '${ProjectName}-pruebas'}
+        - {Key: Project, Value: !Ref ProjectName}
+      UserData:
+        Fn::Base64: !Sub |
+          #!/bin/bash
+          set -euo pipefail
+          export DEBIAN_FRONTEND=noninteractive
+          apt-get update -qq
+          apt-get install -y -qq python3 curl unzip ca-certificates
+          cd /tmp
+          curl -fsSL https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip -o awscliv2.zip
+          unzip -q -o awscliv2.zip && ./aws/install && rm -rf awscliv2.zip aws
+          mkdir -p /opt/encuesta
+          cat > /opt/encuesta/smoke.sh <<'SMOKE'
+          #!/bin/bash
+          # Prueba de humo: la maquina comprueba que puede hablar con la API.
+          {
+            echo "--- $(date -u +%FT%TZ) ---"
+            CODE=$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "http://${HttpApi}.execute-api.${AWS::Region}.amazonaws.com/salud" || echo 000)
+            echo "API /salud -> HTTP ${CODE}"
+            aws cloudwatch put-metric-data --namespace EncuestaCloud \
+              --metric-data "{\"MetricName\":\"VmPruebasActiva\",\"Value\":1,\"Unit\":\"Count\",\"Dimensions\":[{\"Name\":\"Servicio\",\"Value\":\"ec2-pruebas\"}]}" \
+              >/dev/null 2>&1 && echo "metrica VmPruebasActiva publicada"
+          } >> /var/log/encuesta-smoke.log 2>&1
+          SMOKE
+          chmod +x /opt/encuesta/smoke.sh
+          systemctl daemon-reload
+
+  # AMI de Ubuntu 24.04 resuelta por parametro (no se fija un Id que caduca).
+  ParametroAmiUbuntu:
+    Type: AWS::SSM::Parameter
+    Properties:
+      Type: String
+      Value: /aws/service/canonical/ubuntu/server/24.04/stable/current/amd64/hvm/ebs-gp3/ami-id
+
+Outputs:
+  UrlFrontend:
+    Description: Direccion publica del frontend
+    Value: !Sub 'https://${Distribucion.DomainName}'
+  UrlApi:
+    Description: Direccion de la API
+    Value: !Sub 'https://${HttpApi}.execute-api.${AWS::Region}.amazonaws.com'
+  NombreBucket:
+    Description: Bucket del frontend
+    Value: !Ref BucketFrontend
+  NombreTablaVotos:
+    Description: Tabla de votos
+    Value: !Ref TablaVotos
+  NombreTablaCatalogo:
+    Description: Tabla de catalogo
+    Value: !Ref TablaCatalogo
+  NombreLambdaApi:
+    Value: !Ref LambdaApi
+  NombreLambdaCatalogo:
+    Value: !Ref LambdaCatalogo
+  NombreMaquina:
+    Value: !Ref MaquinaPruebas
+  IdDistribucion:
+    Value: !Ref Distribucion
+  NombreZonaAlojada:
+    Condition: ConDominio
+    Value: !Ref ZonaAlojada

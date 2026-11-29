@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light" />
+
+  <!--
+    CSP estricta: sin inline scripts, sin estilos inline, sin CDN, sin frameworks.
+    `connect-src` deja pasar unicamente el origen de API Gateway. El comodin de
+    subdominio cubre cualquier apiId porque la URL definitiva la fija
+    `js/config.js` en tiempo de despliegue (el origen exacto se puede
+    restringir a `https://<apiId>.execute-api.us-east-1.amazonaws.com`).
+    `frame-ancestors` no se incluye porque el navegador lo descarta cuando la
+    politica llega por <meta>: esa cabecera debe ir en la respuesta de S3 o de
+    CloudFront.
+  -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://*.execute-api.us-east-1.amazonaws.com; object-src 'none'; base-uri 'none'; form-action 'self'" />
+
+  <title>Encuesta de Productos — estación de pruebas</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <meta name="description" content="Puntúa los productos del catálogo, consulta el ranking en vivo y comprueba el estado del servicio de la encuesta." />
+  <link rel="stylesheet" href="css/styles.css" />
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <a class="salto" href="#contenido">Saltar al contenido</a>
+
+  <header class="cabecera">
+    <div class="contenedor cabecera__interior">
+      <div class="marca">
+        <p class="marca__supra">Estación de pruebas de productos</p>
+        <h1 class="marca__titulo">Encuesta de Productos</h1>
+        <p class="marca__bajada">
+          Puntúa el catálogo y mira cómo se ordena el ranking en vivo. Cada voto
+          suma al promedio de un producto.
+        </p>
+      </div>
+
+      <div class="cabecera__lateral">
+        <div class="sesion">
+          <span class="sesion__estado" id="sesion-estado">Participación anónima</span>
+        </div>
+        <p class="piloto" id="estado-servicio" data-estado="pendiente">
+          <span class="piloto__punto" aria-hidden="true"></span>
+          <span id="estado-servicio-texto">Comprobando el servicio…</span>
+        </p>
+      </div>
+    </div>
+  </header>
+
+  <nav class="navegacion" aria-label="Vistas de la encuesta">
+    <div class="contenedor">
+      <div class="pestanas" role="tablist" aria-label="Vistas de la encuesta">
+        <button class="pestana" role="tab" id="tab-votar" aria-controls="panel-votar" aria-selected="true">Votar</button>
+        <button class="pestana" role="tab" id="tab-resultados" aria-controls="panel-resultados" aria-selected="false" tabindex="-1">Resultados</button>
+        <button class="pestana" role="tab" id="tab-actividad" aria-controls="panel-actividad" aria-selected="false" tabindex="-1">Actividad</button>
+        <button class="pestana" role="tab" id="tab-servicio" aria-controls="panel-servicio" aria-selected="false" tabindex="-1">Servicio</button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="contenedor contenido" id="contenido">
+    <p class="aviso" id="aviso-config" hidden>
+      La URL de la API todavía es un marcador de posición. El despliegue
+      sustituye <code>REEMPLAZAR</code> por el identificador de API Gateway en
+      <code>js/config.js</code>.
+    </p>
+
+    <!-- (a) Formulario de votación -->
+    <section class="panel" id="panel-votar" role="tabpanel" aria-labelledby="tab-votar" tabindex="0">
+      <div class="rejilla rejilla--votar">
+        <form class="hoja" id="form-voto" novalidate>
+          <h2 class="titulo-seccion">Registra tu voto</h2>
+          <p class="bajada">
+            Elige un producto y un puntaje de 1 a 5. El comentario es opcional y
+            aparece en la actividad reciente.
+          </p>
+
+          <div class="campo">
+            <label class="etiqueta" for="sel-producto">Producto</label>
+            <select class="control" id="sel-producto" name="producto" required aria-describedby="ayuda-producto" disabled>
+              <option value="">Cargando el catálogo…</option>
+            </select>
+            <p class="ayuda" id="ayuda-producto">Los productos vienen del catálogo del servicio.</p>
+
+            <div class="campo__extra" id="grupo-otro" hidden>
+              <label class="etiqueta" for="inp-otro">Nombre del producto</label>
+              <input class="control" type="text" id="inp-otro" name="producto-otro" maxlength="80" autocomplete="off" />
+              <p class="ayuda">Entre 2 y 80 caracteres.</p>
+            </div>
+          </div>
+
+          <fieldset class="campo">
+            <legend class="etiqueta">Puntaje</legend>
+            <div class="escala" id="escala">
+              <label class="escala__opcion" for="puntaje-1">
+                <input class="escala__radio" type="radio" name="puntaje" id="puntaje-1" value="1" />
+                <span class="escala__numero">1</span>
+              </label>
+              <label class="escala__opcion" for="puntaje-2">
+                <input class="escala__radio" type="radio" name="puntaje" id="puntaje-2" value="2" />
+                <span class="escala__numero">2</span>
+              </label>
+              <label class="escala__opcion" for="puntaje-3">
+                <input class="escala__radio" type="radio" name="puntaje" id="puntaje-3" value="3" />
+                <span class="escala__numero">3</span>
+              </label>
+              <label class="escala__opcion" for="puntaje-4">
+                <input class="escala__radio" type="radio" name="puntaje" id="puntaje-4" value="4" />
+                <span class="escala__numero">4</span>
+              </label>
+              <label class="escala__opcion" for="puntaje-5">
+                <input class="escala__radio" type="radio" name="puntaje" id="puntaje-5" value="5" />
+                <span class="escala__numero">5</span>
+              </label>
+            </div>
+            <p class="ayuda" id="rubro-actual" aria-live="polite">Sin puntaje seleccionado.</p>
+          </fieldset>
+
+          <div class="campo">
+            <label class="etiqueta" for="txt-comentario">Comentario <span class="etiqueta__opcional">opcional</span></label>
+            <textarea class="control control--area" id="txt-comentario" name="comentario" maxlength="300" rows="3" aria-describedby="ayuda-comentario"></textarea>
+            <p class="ayuda" id="ayuda-comentario"><span id="contador-comentario">0</span> de 300 caracteres</p>
+          </div>
+
+          <div class="acciones">
+            <button class="boton boton--primario" type="submit" id="btn-enviar">Enviar voto</button>
+            <p class="mensaje mensaje--estado" id="estado-form" role="status" aria-live="polite"></p>
+          </div>
+          <p class="mensaje mensaje--error" id="error-form" role="alert" hidden></p>
+        </form>
+
+        <aside class="previa" aria-labelledby="titulo-previa">
+          <h2 class="titulo-seccion" id="titulo-previa">Vista previa</h2>
+          <div class="previa__cuerpo">
+            <p class="previa__producto" id="previa-producto">Ningún producto elegido</p>
+            <div class="puntos puntos--grande" id="previa-puntos" role="img" aria-label="Sin puntaje seleccionado"></div>
+            <p class="previa__detalle" id="previa-detalle">Selecciona un producto y un puntaje para ver el resumen.</p>
+          </div>
+
+          <h3 class="subtitulo">Qué significa cada puntaje</h3>
+          <ol class="rubrica">
+            <li><span class="rubrica__nota">1</span> No aporta nada</li>
+            <li><span class="rubrica__nota">2</span> Cumple a medias</li>
+            <li><span class="rubrica__nota">3</span> Cumple lo esperado</li>
+            <li><span class="rubrica__nota">4</span> Supera lo esperado</li>
+            <li><span class="rubrica__nota">5</span> Recomendable</li>
+          </ol>
+        </aside>
+      </div>
+    </section>
+
+    <!-- (b) Resultados -->
+    <section class="panel" id="panel-resultados" role="tabpanel" aria-labelledby="tab-resultados" tabindex="0" hidden>
+      <div class="panel__encabezado">
+        <div>
+          <h2 class="titulo-seccion">Ranking por promedio</h2>
+          <p class="bajada bajada--viva" id="resumen-resultados" aria-live="polite">Cargando el ranking…</p>
+        </div>
+        <button class="boton boton--fantasma" type="button" id="btn-refrescar-resultados" aria-label="Actualizar el ranking con los datos más recientes">Actualizar ranking</button>
+      </div>
+
+      <p class="cargando" id="resultados-cargando" role="status">Consultando resultados…</p>
+
+      <div class="vacio" id="resultados-vacio" hidden>
+        <h3 class="vacio__titulo">Todavía no hay votos</h3>
+        <p class="vacio__texto">El ranking aparece en cuanto exista el primer voto. Puedes ser la primera persona en votar.</p>
+        <button class="boton boton--primario" type="button" data-ir="votar">Ir al formulario</button>
+      </div>
+
+      <div id="resultados-contenido" hidden>
+        <article class="lider" id="resultado-lider" aria-labelledby="lider-producto"></article>
+        <h3 class="subtitulo subtitulo--ranking">Todos los productos</h3>
+        <ol class="ranking" id="ranking"></ol>
+      </div>
+
+      <p class="mensaje mensaje--error" id="error-resultados" role="alert" hidden></p>
+    </section>
+
+    <!-- (c) Votos recientes -->
+    <section class="panel" id="panel-actividad" role="tabpanel" aria-labelledby="tab-actividad" tabindex="0" hidden>
+      <div class="panel__encabezado">
+        <div>
+          <h2 class="titulo-seccion">Actividad reciente</h2>
+          <p class="bajada bajada--viva" id="resumen-actividad" aria-live="polite">Cargando los votos…</p>
+        </div>
+        <button class="boton boton--fantasma" type="button" id="btn-refrescar-votos" aria-label="Actualizar la lista de votos recientes">Actualizar actividad</button>
+      </div>
+
+      <p class="cargando" id="actividad-cargando" role="status">Consultando votos…</p>
+
+      <div class="vacio" id="actividad-vacio" hidden>
+        <h3 class="vacio__titulo">Todavía no hay votos</h3>
+        <p class="vacio__texto">Aquí aparecerán los votos más recientes, con su puntaje y su comentario.</p>
+        <button class="boton boton--primario" type="button" data-ir="votar">Ir al formulario</button>
+      </div>
+
+      <ol class="votos" id="lista-votos"></ol>
+
+      <p class="mensaje mensaje--error" id="error-actividad" role="alert" hidden></p>
+    </section>
+
+    <!-- (d) Estado y salud del servicio -->
+    <section class="panel" id="panel-servicio" role="tabpanel" aria-labelledby="tab-servicio" tabindex="0" hidden>
+      <div class="rejilla rejilla--servicio">
+
+        <div class="columna">
+          <div class="hoja">
+            <h2 class="titulo-seccion">Estado del servicio</h2>
+            <p class="bajada">Lectura directa de <code>GET /salud</code>.</p>
+            <dl class="datos">
+              <div class="datos__fila"><dt>Estado</dt><dd id="salud-estado">—</dd></div>
+              <div class="datos__fila"><dt>Servicio</dt><dd id="salud-servicio">—</dd></div>
+              <div class="datos__fila"><dt>Versión</dt><dd id="salud-version">—</dd></div>
+              <div class="datos__fila"><dt>Consultado</dt><dd id="salud-hora">—</dd></div>
+            </dl>
+            <button class="boton boton--apilado" type="button" id="btn-refrescar-salud" aria-label="Consultar de nuevo el estado del servicio">Volver a consultar</button>
+            <p class="mensaje mensaje--error" id="error-servicio" role="alert" hidden></p>
+          </div>
+
+          <div class="hoja">
+            <h2 class="titulo-seccion">Sesión</h2>
+            <p class="bajada">
+              La encuesta es anónima: no se pide nombre ni correo y no se
+              guarda ningún dato personal. El voto se registra solo con el
+              producto, la puntuación y el comentario opcional.
+            </p>
+            <dl class="datos">
+              <div class="datos__fila"><dt>Modo</dt><dd id="sesion-detalle">Anónimo</dd></div>
+              <div class="datos__fila datos__fila--ancho"><dt>Origen de la API</dt><dd><code id="api-base">—</code></dd></div>
+            </dl>
+          </div>
+        </div>
+
+        <div class="hoja hoja--verificador">
+          <h2 class="titulo-seccion">Verificador /health</h2>
+          <p class="bajada">
+            Sondea la ruta <code>/health</code> del origen de la API y muestra el
+            código HTTP y la latencia. Es un diagnóstico de la capa HTTP; el
+            endpoint de salud del contrato es <code>/salud</code>.
+          </p>
+          <div class="verificador">
+            <p class="verificador__estado" id="verificador-estado" role="status" aria-live="polite">Sin comprobar.</p>
+            <button class="boton boton--primario" type="button" id="btn-verificar-health" aria-label="Comprobar la ruta /health del servicio">Comprobar /health</button>
+          </div>
+
+          <h3 class="subtitulo">Comprobación de rutas</h3>
+          <table class="tabla">
+            <caption class="tabla__pie">Última comprobación de cada ruta del contrato.</caption>
+            <thead>
+              <tr>
+                <th scope="col">Ruta</th>
+                <th scope="col">Método</th>
+                <th scope="col">Resultado</th>
+                <th scope="col">Latencia</th>
+              </tr>
+            </thead>
+            <tbody id="tabla-rutas-cuerpo"></tbody>
+          </table>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <footer class="pie">
+    <div class="contenedor pie__interior">
+      <p>Encuesta de Productos. Proyecto de cloud computing, UdeA 2026-II.</p>
+      <p class="pie__api">Origen de la API: <code id="pie-api">—</code></p>
+    </div>
+  </footer>
+</body>
+</html>

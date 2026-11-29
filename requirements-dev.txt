@@ -1,0 +1,12 @@
+# Dependencias de desarrollo para la suite de pruebas del backend.
+# pytest puro: la suite no usa red, AWS ni credenciales (ver backend/tests/conftest.py).
+
+pytest>=8.0
+pytest-cov>=5.0
+pytest-mock>=3.14
+ruff>=0.6
+coverage>=7.5
+
+# Nota: el backend usa boto3 (incluido en el runtime de AWS Lambda). Si boto3 no
+# esta instalado en el entorno, backend/tests/conftest.py registra un modulo en
+# memoria y las pruebas siguen funcionando sin red ni credenciales.

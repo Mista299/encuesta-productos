@@ -1,0 +1,34 @@
+# Configuracion de la suite de pruebas (pytest) y del linter (ruff).
+#
+# La aplicacion se despliega como ZIP sin dependencias: boto3 viene en el
+# runtime de AWS Lambda (ver ARQUITECTURA.md, seccion 2.2). Aqui solo se
+# declara el tooling de desarrollo.
+
+[project]
+name = "encuesta-productos"
+version = "1.0.0"
+description = "Encuesta de productos - app web serverless de votacion por producto"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["backend/tests"]
+# `backend` es un paquete de espacio de nombres (sin __init__.py): con la raiz
+# del repositorio en el sys.path se puede importar `backend.*`.
+pythonpath = ["."]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = [".venv"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["backend"]
+
+[tool.ruff.lint.per-file-ignores]
+# Los `__init__.py` de paquete solo contienen la docstring del paquete.
+"backend/tests/__init__.py" = ["F401"]
