@@ -328,12 +328,20 @@ el navegador.</p>
                                 "<b>Figura 9.16:</b> El tablero del proyecto con los cuatro widgets y sus valores.",
                                 "Invocaciones y errores, duración de la invocación, votos registrados y "
                                 "fallidos, y consumo de DynamoDB."))
-    if calculadora.exists():
+    real = DOCS / "10-costos" / "calculadora-aws.png"
+    if real.exists():
         evidencia.append("<h3>9.4 El presupuesto: la calculadora de costos</h3>")
+        evidencia.append(figura(real.as_uri(),
+                                "<b>Figura 9.17:</b> El AWS Pricing Calculator con los servicios del proyecto "
+                                "y el presupuesto mensual resultante.",
+                                "Pantallazo real de calculator.aws: región US East (N. Virginia), "
+                                "instancia t3.micro, volumen gp3 de 8 GB, 1.500 invocaciones de Lambda al mes "
+                                "con el free tier incluido, y 1 IP pública en uso."))
+    if calculadora.exists():
         evidencia.append(figura(calculadora.as_uri(),
-                                "<b>Figura 9.17:</b> Los parámetros cargados en el AWS Pricing Calculator y el "
-                                "presupuesto resultante.",
-                                "Región us-east-1, con la máquina apagada y sin NAT Gateway ni RDS."))
+                                "<b>Figura 9.18:</b> El detalle de los parámetros cargados servicio por servicio.",
+                                "Los mismos valores, desglosados: es la tabla que permite reproducir la "
+                                "estimación a mano."))
 
     # --- Apéndice de comandos ---
     apendice = ["<h2 id=\"sec-10\">10. Apéndice: todos los comandos de la AWS CLI</h2>",

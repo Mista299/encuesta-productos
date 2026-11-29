@@ -71,7 +71,40 @@ Region: **us-east-1**. Volumen estimado: 500 votos y 1000 consultas al mes.
 | Multi-AZ desactivado (no es necesario para este volumen) | ~15 USD/mes |
 | La maquina apagada la mayor parte del mes | ~7,59 USD/mes |
 
-## Como tomar el screenshot de la calculadora
+## El AWS Pricing Calculator, con los valores reales del proyecto
+
+![AWS Pricing Calculator con el proyecto](calculadora-aws.png)
+
+Se cargaron los servicios reales del proyecto en `calculator.aws`, con la región
+**US East (N. Virginia)**, y el resultado es:
+
+| Servicio | Parámetros cargados | USD/mes |
+|---|---|---:|
+| Amazon EC2 | `t3.micro`, Linux, 1 instancia, On-Demand, 730 h | 7,59 |
+| Amazon Elastic Block Store | 1 volumen gp3 de 8 GB, sin snapshots | 0,64 |
+| Amazon VPC | 1 IPv4 pública en uso | 3,65 |
+| Amazon Route 53 | 1 zona alojada | 0,50 |
+| Amazon CloudWatch | 3 métricas propias | 0,90 |
+| Amazon Simple Storage Service (S3) | almacenamiento estándar | 0,18 |
+| Amazon DynamoDB | on-demand: 500 escrituras, 1.000 lecturas, 0,1 GB | 0,03 |
+| AWS Lambda | 1.500 invocaciones, 512 MB, 300 ms, con free tier | 0,00 |
+| Amazon API Gateway | HTTP API, 1.500 peticiones | 0,00 |
+| Amazon CloudFront | sin cargo dentro del free tier | 0,00 |
+| Amazon Simple Notification Service (SNS) | topic estándar | 0,00 |
+| **Total mensual** | | **13,49** |
+
+**Qué pasa con la máquina apagada.** La calculadora asume la instancia encendida
+(7,59 USD). Como el proyecto la deja apagada, el costo real de la parte de
+computación es de **5,90 USD/mes** (13,49 − 7,59). Ese es el número que
+corresponde a la configuración desplegada.
+
+**Diferencia con la tabla de arriba.** El cálculo propio da 6,20 USD/mes con la
+máquina apagada frente a los 5,90 de la calculadora. La diferencia son 0,30
+USD: en la calculadora se cargaron 8 GB de almacenamiento en S3 (el valor por
+defecto del formulario) en lugar de los 0,05 GB reales del sitio, y el redondeo
+de cada línea. El resto de los servicios coincide centavo a centavo.
+
+## Como reproducirlo
 
 1. Entra en <https://calculator.aws> con la cuenta `914800441079`.
 2. En *Region*, elige **US East (N. Virginia) / us-east-1**.
