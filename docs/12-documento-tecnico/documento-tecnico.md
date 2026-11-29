@@ -156,17 +156,85 @@ importantes del proyecto (ver la sección 5).
 
 ### Observabilidad
 
-- **Logs estructurados en JSON** con correlación por `requestId`, para poder
-  seguir una petición de punta a punta. Retención de 14 días.
-- **Métricas propias con significado de negocio**: `VotosRegistrados`,
-  `PuntajeAcumulado` y `VotosFallidos`. La tercera es especialmente útil:
-  si de repente se rechazan muchos votos, es señal de un cliente roto o de un
-  abuso.
-- **Cinco alarmas**: errores de la API, límites de concurrencia, latencia alta
-  (percentil 95 por encima de 3 segundos), errores de la Lambda del catálogo y
-  demasiados votos rechazados.
-- **Un tablero** con cuatro gráficas: invocaciones y errores, duración,
-  votos registrados y fallidos, y consumo de DynamoDB.
+CloudWatch se usa en cinco capas. Las tres primeras las monta el script
+`infra/scripts/deploy/07-monitoreo.sh` y las dos siguientes las escribe el
+propio código de la aplicación.
+
+**1. Logs estructurados en JSON.** La Lambda registra en JSON con un
+`requestId` por petición, así que se puede seguir una petición de punta a
+punta. El detalle que importa es el **orden**: los grupos de logs se crean
+*antes* que las funciones. Si no existieran, AWS los crea solo y con retención
+infinita, que es la forma más fácil de pagar un almacenamiento que no se
+controla.
+
+```bash
+aws logs create-log-group --log-group-name /aws/lambda/academia-olimpo-api
+aws logs put-retention-policy --log-group-name /aws/lambda/academia-olimpo-api \
+    --retention-in-days 14
+aws lambda create-function ... --logging-config \
+    "LogGroup=/aws/lambda/academia-olimpo-api,LogFormat=JSON"
+```
+
+**2. Métricas propias con significado de negocio.** Las métricas técnicas de
+AWS dicen cuántas invocaciones hubo, pero no saben qué es un voto. Eso lo
+sabe el código: la aplicación publica sus propias métricas con
+`put_metric_data` en `backend/lambda_api/lib/metricas.py`.
+
+```python
+_cloudwatch.put_metric_data(
+    Namespace="EncuestaCloud",
+    MetricData=[
+        {"MetricName": "VotosRegistrados",
+         "Dimensions": [{"Name": "Servicio", "Value": "encuesta-api"}],
+         "Unit": "Count", "Value": 1},
+        {"MetricName": "PuntajeAcumulado", ..., "Value": puntaje},
+    ])
+```
+
+Se llama en los dos momentos que importan, dentro de `handler.py`: cuando el
+voto se guarda bien (`voto_registrado(...)`) y cuando la validación lo
+rechaza (`voto_fallido(...)`).
+
+La tercera métrica, `VotosFallidos`, es la más útil de las tres: si de repente
+se rechazan veinte votos en cinco minutos, la señal es que el frontend está
+mandando mal el JSON o que alguien está probando adruidas. Por eso tiene
+alarma propia.
+
+**3. Las métricas nativas.** No hay que hacer nada: Lambda publica
+`Invocations`, `Errors`, `Duration` y `Throttles`, y DynamoDB publica
+`ConsumedWriteCapacityUnits` y `ConsumedReadCapacityUnits`. No cuestan dinero
+y salen en el panel sin escribir una línea.
+
+**4. Cinco alarmas**, todas apuntando a un topic de SNS para que lleguen por
+correo:
+
+| Alarma | Métrica | Umbral | Qué avisa |
+|---|---|---|---|
+| `LambdaErrores` | `AWS/Lambda` · `Errors` | 1 en 5 min | La API está fallando |
+| `LambdaThrottles` | `AWS/Lambda` · `Throttles` | 1 en 5 min | La Lambda se está saturando |
+| `LambdaLatenciaAlta` | `AWS/Lambda` · `Duration` (p95) | 3 000 ms | La API responde lenta |
+| `CatalogoErrores` | `AWS/Lambda` · `Errors` | 1 en 5 min | El catálogo no se está procesando |
+| `VotosFallidos` | `EncuestaCloud` · `VotosFallidos` | 20 en 5 min | Datos corruptos o abuso |
+
+**5. Un tablero** (`academia-olimpo-dashboard`) con cuatro gráficas:
+invocaciones y errores, duración de la invocación, votos registrados y
+fallidos, y consumo de DynamoDB.
+
+**El permiso que cierra el circuito.** La Lambda necesita permiso para
+publicar métricas, y está acotado a su propio namespace en vez de a `*`:
+
+```json
+{ "Sid": "MetricasPropias",
+  "Action": ["cloudwatch:PutMetricData"],
+  "Resource": "*",
+  "Condition": { "StringEquals": { "cloudwatch:namespace": "EncuestaCloud" } } }
+```
+
+Es decir: puede publicar en `EncuestaCloud` y en ningún otro sitio. Si el
+código intentara usar otro namespace, la API lo rechazaría.
+
+Los valores que muestra todo esto están en las figuras 9.8 a 9.16, con los
+datos leídos de CloudWatch al generar este documento.
 
 ### Eficiencia de costos
 
