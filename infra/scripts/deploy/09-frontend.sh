@@ -46,19 +46,15 @@ grep -n "API_BASE =" "$CONFIG"
 
 # --------------------------------------------------------- 2. Subir a S3
 log "09.2 Subiendo el frontend al bucket ${BUCKET_NAME}"
-aws s3 sync "$FRONTEND" "s3://${BUCKET_NAME}/" \
-  --delete \
-  --exclude "*.md" \
-  --cache-control "public,max-age=300" \
-  --exclude "*" --include "*.html" --cache-control "public,max-age=60" \
-  >/dev/null 2>&1 || true
-# El comando anterior es fragile por el orden de los filtros; se hace explicito.
+# --exclude "subidas/*" es importante: con --delete, el prefijo subidas/ es
+# donde el administrador deja los CSV del catalogo, y no se debe borrar al
+# publicar el sitio.
 aws s3 sync "$FRONTEND" "s3://${BUCKET_NAME}/" --delete \
-  --exclude "*.md" --exclude "*.py" \
+  --exclude "subidas/*" --exclude "*.md" --exclude "*.py" \
   --cache-control "public,max-age=300" >/dev/null
 aws s3 cp "${FRONTEND}/index.html" "s3://${BUCKET_NAME}/index.html" \
   --cache-control "public,max-age=60" --content-type "text/html; charset=utf-8" >/dev/null
-ok "archivos subidos"
+ok "archivos subidos (el prefijo subidas/ queda intacto)"
 
 log "09.3 Contenido del bucket"
 aws s3 ls "s3://${BUCKET_NAME}/" --recursive --human-readable
