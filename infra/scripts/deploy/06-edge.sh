@@ -91,61 +91,6 @@ NS=$(aws route53 list-resource-record-sets --hosted-zone-id "$ZONE_ID" \
   --query "ResourceRecordSets[?Type=='NS'].ResourceRecords[0].Value" --output text)
 ok "nameservers del dominio: ${NS}"
 
-# --------------------------------------------------- Certificado ACM (DNS valid)
-log "06.4 Certificado ACM para ${DOMAIN}"
-CERT_ARN="$(aws acm list-certificates --region us-east-1 --query \
-  "CertificateSummaryList[?DomainName=='${DOMAIN}' && Status=='ISSUED'].CertificateArn" \
-  --output text 2>/dev/null | grep -v '^None$' || true)"
-if [ -z "$CERT_ARN" ]; then
-  CERT_ARN="$(aws acm request-certificate --region us-east-1 \
-    --domain-name "$DOMAIN" \
-    --validation-method DNS \
-    --idempotency-token "academiaolimpocert" \
-    --query 'CertificateArn' --output text)"
-  ok "certificado solicitado: ${CERT_ARN}"
-
-  # Se crea el registro CNAME de validacion en la zona de Route 53 y ACM
-  # valida solo: la zona y el certificado estan en la misma cuenta.
-  log "06.5 Registro de validacion DNS en Route 53"
-  sleep 10
-  for i in 1 2 3 4 5 6 7 8 9 10; do
-    DOMAIN_VALIDATION="$(aws acm describe-certificate --region us-east-1 --certificate-arn "$CERT_ARN" \
-      --query 'Certificate.DomainValidationOptions[0]' --output json 2>/dev/null)"
-    REC_NAME=$(echo "$DOMAIN_VALIDATION" | python3 -c "import sys,json; d=json.load(sys.stdin); print(d.get('ResourceRecord',{}).get('Name',''))" 2>/dev/null || true)
-    REC_VALUE=$(echo "$DOMAIN_VALIDATION" | python3 -c "import sys,json; d=json.load(sys.stdin); print(d.get('ResourceRecord',{}).get('Value',''))" 2>/dev/null || true)
-    if [ -n "$REC_NAME" ] && [ -n "$REC_VALUE" ]; then break; fi
-    sleep 5
-  done
-  if [ -n "$REC_NAME" ]; then
-    aws route53 change-resource-record-sets --hosted-zone-id "$ZONE_ID" --change-batch "{
-      \"Changes\": [{
-        \"Action\": \"UPSERT\",
-        \"ResourceRecordSet\": {
-          \"Name\": \"${REC_NAME}\",
-          \"Type\": \"CNAME\",
-          \"TTL\": 300,
-          \"ResourceRecords\": [{\"Value\": \"${REC_VALUE}\"}]
-        }
-      }]
-    }" >/dev/null
-    ok "registro de validacion creado (${REC_NAME})"
-  fi
-
-  log "06.6 Comprobando el estado del certificado"
-  # No se espera mucho: ACM solo valida si el dominio ya esta delegado en el
-  # DNS publico. Si no lo esta, el certificado queda PENDING_VALIDATION y el
-  # script lo explica al final (paso 06.9).
-  for i in 1 2 3 4 5 6; do
-    ESTADO="$(aws acm describe-certificate --region us-east-1 --certificate-arn "$CERT_ARN" --query 'Certificate.Status' --output text)"
-    if [ "$ESTADO" = "ISSUED" ]; then ok "certificado ISSUED"; break; fi
-    if [ "$ESTADO" = "FAILED" ]; then err "el certificado quedo FAILED"; break; fi
-    sleep 10
-  done
-else
-  skip "certificado ya emitido: ${CERT_ARN}"
-fi
-export CERT_ARN
-
 # ------------------------------------------------------------------ CloudFront
 log "06.7 Distribucion CloudFront"
 DIST_ID="$(aws cloudfront list-distributions --query \
@@ -260,69 +205,27 @@ for i in $(seq 1 40); do
 done
 
 # ------------------------------------------------- Registro A (alias) en Route 53
-log "06.9 Activacion del alias propio ${DOMAIN}"
-CERT_ESTADO="$(aws acm describe-certificate --region us-east-1 --certificate-arn "$CERT_ARN" --query 'Certificate.Status' --output text)"
-if [ "$CERT_ESTADO" = "ISSUED" ]; then
-  # El certificado ya esta emitido: se agrega el alias a la distribucion y se
-  # crea el registro A de Route 53. El dominio propio queda sirviendo.
-  CF_CONFIG="$(aws cloudfront get-distribution --id "$DIST_ID" --query 'Distribution.DistributionConfig' --output json)"
-  echo "$CF_CONFIG" | python3 - "$DOMAIN" "$CERT_ARN" > /tmp/opencode/dist_config.json <<'PY'
-import json, sys
-dom, cert = sys.argv[1], sys.argv[2]
-cfg = json.load(sys.stdin)
-cfg.setdefault("Aliases", {"Quantity": 0, "Items": []})
-items = cfg["Aliases"].setdefault("Items", [])
-if dom not in items:
-    items.append(dom)
-cfg["Aliases"]["Quantity"] = len(items)
-cfg["ViewerCertificate"] = {
-    "ACMCertificateArn": cert,
-    "SslSupportMethod": "sni-only",
-    "MinimumProtocolVersion": "TLSv1.2_2021",
-    "CertificateSource": "acm",
-}
-json.dump(cfg, sys.stdout)
-PY
-  ETAG="$(aws cloudfront get-distribution --id "$DIST_ID" --query 'ETag' --output text)"
-  aws cloudfront update-distribution --id "$DIST_ID" \
-    --if-match "$ETAG" --distribution-config file:///tmp/opencode/dist_config.json >/dev/null
-  ok "alias ${DOMAIN} agregado a la distribucion"
-
-  aws route53 change-resource-record-sets --hosted-zone-id "$ZONE_ID" --change-batch "{
-    \"Changes\": [{
-      \"Action\": \"UPSERT\",
-      \"ResourceRecordSet\": {
-        \"Name\": \"${DOMAIN}\",
-        \"Type\": \"A\",
-        \"AliasTarget\": {
-          \"HostedZoneId\": \"Z2FDTNDATAQYW2\",
-          \"DNSName\": \"${DIST_ID}.cloudfront.net\",
-          \"EvaluateTargetHealth\": false
-        }
+log "06.9 Registro A alias de ${DOMAIN} hacia la distribucion de CloudFront"
+aws route53 change-resource-record-sets --hosted-zone-id "$ZONE_ID" --change-batch "{
+  \"Changes\": [{
+    \"Action\": \"UPSERT\",
+    \"ResourceRecordSet\": {
+      \"Name\": \"${DOMAIN}\",
+      \"Type\": \"A\",
+      \"AliasTarget\": {
+        \"HostedZoneId\": \"Z2FDTNDATAQYW2\",
+        \"DNSName\": \"${DIST_ID}.cloudfront.net\",
+        \"EvaluateTargetHealth\": false
       }
-    }]
-  }" >/dev/null
-  ok "registro A alias creado en Route 53"
-else
-  warn "El certificado ACM sigue en estado ${CERT_ESTADO}."
-  warn "Motivo: ACM valida el dominio contra el DNS publico. El dominio"
-  warn "'${HOSTED_ZONE_NAME}' todavia no esta delegado a los nameservers de Route 53,"
-  warn "porque no se ha registrado en un registrador. Por eso la distribucion usa"
-  warn "el dominio de CloudFront (https://${CF_DOMAIN}), que ya funciona con HTTPS."
-  warn ""
-  warn "Para activar el dominio propio cuando lo registres:"
-  warn "  1. En el registrador, apunta ${HOSTED_ZONE_NAME} a estos nameservers:"
-  warn "     ${NS//,/, }"
-  warn "  2. El certificado ACM que se pidio en 06.4 se emitira solo (el registro"
-  warn "     de validacion DNS ya quedo creado en la zona)."
-  warn "  3. Vuelve a ejecutar este script: el alias se agrega a la distribucion"
-  warn "     y se crea el registro A de Route 53 de forma automatica."
-fi
+    }
+  }]
+}" >/dev/null
+ok "registro A alias creado en la zona ${HOSTED_ZONE_NAME}"
 
 # --------------------------------------------------------- Comprobacion final
 log "06.10 Estado del edge"
 aws cloudfront get-distribution --id "$DIST_ID" --query 'Distribution.{Id:Id,Estado:Status,Dominio:DomainName,Alias:Aliases.Items,IPv6:DistributionConfig.IPV6Enabled}' --output json
 aws route53 list-resource-record-sets --hosted-zone-id "$ZONE_ID" \
   --query "ResourceRecordSets[?Name=='${DOMAIN}.'].{Nombre:Name,Tipo:Type,Destino:AliasTarget.DNSName}" --output json
-printf 'export DIST_ID=%s\nexport ZONE_ID=%s\nexport CERT_ARN=%s\n' "$DIST_ID" "$ZONE_ID" "$CERT_ARN" > /tmp/opencode/edge.env
+printf 'export DIST_ID=%s\nexport ZONE_ID=%s\n' "$DIST_ID" "$ZONE_ID" > /tmp/opencode/edge.env
 ok "datos del edge guardados en /tmp/opencode/edge.env"

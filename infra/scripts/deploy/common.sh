@@ -46,9 +46,8 @@ export KEY_PAIR_NAME="${PROJECT}-key"
 # --- Edge y dominio -------------------------------------------------------------
 export HTTP_API_NAME="${PROJECT}-http-api"
 export DISTRIBUTION_COMMENT="${PROJECT} frontend"
-export HOSTED_ZONE_NAME="${PROJECT}.app"
+export HOSTED_ZONE_NAME="encuesta-cloud.app"
 export DOMAIN="app.${HOSTED_ZONE_NAME}"
-export CERT_NAME="${PROJECT}-cert"
 
 # --- Observabilidad --------------------------------------------------------------
 export LOG_GROUP_API="/aws/lambda/${LAMBDA_API_NAME}"

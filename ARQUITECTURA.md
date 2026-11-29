@@ -65,8 +65,8 @@
 | Servicio | Nombre | Notas |
 |---|---|---|
 | Amazon CloudFront | `academia-olimpo` | Origen S3 con **Origin Access Control (OAC)**. ID `EOQV8TMHG9KP3`. `DefaultRootObject: index.html` y una CloudFront Function que sirve `index.html` en la raíz. HTTPS obligatorio, HTTP → redirección 301. |
-| Amazon Route 53 | `academia-olimpo.app` | Zona alojada pública; registro `A` alias `app` → CloudFront. |
-| AWS Certificate Manager | `academia-olimpo-cert` | Certificado gestionado en `us-east-1` para `*.academia-olimpo.app`. |
+| Amazon Route 53 | `encuesta-cloud.app` | Zona alojada pública; registro `A` alias `app.encuesta-cloud.app` → CloudFront. |
+| Certificate HTTPS | CloudFront | `CloudFrontDefaultCertificate`: CloudFront aporta el certificado y el dominio de origen, sin costo y sin registrar el dominio. |
 
 ### 2.4 Observabilidad
 

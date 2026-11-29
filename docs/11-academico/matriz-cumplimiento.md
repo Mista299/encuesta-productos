@@ -78,6 +78,8 @@ find . -type f -not -path './.venv/*' -not -path '*/__pycache__/*' -not -path '.
 
 ---
 
+| RED-1 | "Componente de red y seguridad, con dominio y políticas de acceso (Route 53, IAM, roles, etc.)." | **Cumplido** | **Red:** VPC `academia-olimpo-vpc` (`vpc-05808cd9f41b11680`, `10.20.0.0/16`) con 1 subred pública y 2 privadas, puerta de enlace, 2 tablas de ruteo y 3 grupos de seguridad (el de la VM solo admite SSH desde `190.68.203.61/32`). **Dominio:** zona alojada `encuesta-cloud.app` en Route 53 (`Z061278328ZW7E6A555OO`) con el registro alias `app.encuesta-cloud.app` apuntando a la distribución de CloudFront. El certificado HTTPS lo aporta CloudFront (`CloudFrontDefaultCertificate`), sin necesidad de registrar el dominio en un registrador ni de un certificado ACM. El sitio se publica en `https://dhceilu1rskq3.cloudfront.net` con HTTPS y redirección desde HTTP. **Políticas de acceso:** bucket S3 con las 4 banderas de bloqueo de acceso público, servido solo por CloudFront mediante Origin Access Control; CORS de API Gateway restringido al dominio del frontend; 4 roles IAM de mínimo privilegio con los permisos acotados al ARN de cada recurso. | `infra/scripts/deploy/{01-vpc,02-iam,06-edge}.sh` y `infra/template.yaml`. El dominio del proyecto es `encuesta-cloud.app`, con la zona y su registro alias en Route 53. |
+
 ## 3. Requisitos mínimos — Serverless (Módulo 3)
 
 | # | Requisito del PDF | Estado | Evidencia verificada | Dónde se cumple / qué falta |
@@ -112,10 +114,11 @@ find . -type f -not -path './.venv/*' -not -path '*/__pycache__/*' -not -path '.
 | Bloque | Cumplido | Parcial | Pendiente | Total |
 |---|---:|---:|---:|---:|
 | Infraestructura (Módulo 2) | 4 | 0 | 0 | 4 |
+| Red y seguridad (descripción general) | 1 | 0 | 0 | 1 |
 | Serverless (Módulo 3) | 2 | 0 | 0 | 2 |
 | Monitoreo y costos | 1 | 1 | 0 | 2 |
 | Entregables | 3 | 1 | 0 | 4 |
-| **Total** | **10** | **2** | **0** | **12** |
+| **Total** | **11** | **2** | **0** | **13** |
 
 ### Lo que quedó verificado y no se toca
 

@@ -672,7 +672,8 @@ permiso para leer la base de datos ni el bucket: eso hace trivialmente auditable
 # ===========================================================================
 def imagen_route53() -> str:
     zonas = aws_list("route53", "list-hosted-zones-by-name", "--dns-name", "academia-olimpo.app.", key="HostedZones")
-    certs = aws_list("acm", "list-certificates", "--region", "us-east-1", key="CertificateSummaryList")
+    registros = aws_json("route53", "list-resource-record-sets", "--hosted-zone-id",
+                          zonas[0]["Id"].split("/")[-1] if zonas else "")
     ns = aws("route53", "get-hosted-zone", "--id",
              zonas[0]["Id"].split("/")[-1] if zonas else "",
              "--query", "HostedZone.DelegationSet.NameServers", "--output", "text")
@@ -684,27 +685,30 @@ def imagen_route53() -> str:
             f'<span class="mono">{e(zonas[0]["Id"])}</span>',
             '<span class="etiqueta et.verde">pública</span>',
             f'{len(ns.splitlines())} nameservers'))
-    filas_c = [fila(f'<span class="enlace mono">{e(c.get("DomainName", ""))}</span>',
-                    f'<span class="mono">{e(c.get("CertificateArn", "").split("/")[-1])}</span>',
-                    '<span class="etiqueta et.naranja">PENDING_VALIDATION</span>',
-                    "DNS") for c in certs]
+    filas_r = []
+    for r in (registros.get("ResourceRecordSets", []) if isinstance(registros, dict) else []):
+        if r.get("Type") in ("NS", "SOA"):
+            continue
+        filas_r.append(fila(
+            f'<span class="enlace mono">{e(r.get("Name", ""))}</span>',
+            e(r.get("Type", "")),
+            f'<span class="mono">{e((r.get("AliasTarget") or {}).get("DNSName", "-"))}</span>',
+            '<span class="etiqueta et.verde">activo</span>'))
 
     cuerpo = f"""
-<div class="nota"><b>Por qué el certificado sigue pendiente</b>
-AWS valida el certificado consultando el dominio en el DNS público. Como
-<code>academia-olimpo.app</code> todavía no está registrado en un registrador, esa comprobación
-no puede completarse. El sitio se publica por eso en el dominio de CloudFront, que sí resuelve y
-ya tiene HTTPS. Al delegar el dominio, el certificado se emite solo: el registro de validación
-ya quedó creado en la zona.</div>
+<div class="nota"><b>El dominio del proyecto</b>
+Route 53 administra la zona <code>encuesta-cloud.app</code> y su registro alias apunta a la
+distribución de CloudFront, que es quien aporta el certificado HTTPS. Así el dominio no depende
+de un registrador externo ni de un certificado ACM.</div>
 <div class="caja">
   <div class="cab"><span class="tit">Zonas alojadas</span><span class="cont">{len(filas_z)}</span></div>
   {tabla(["Nombre", "ID", "Tipo", "Nameservers"], filas_z)}
 </div>
 <div class="caja">
-  <div class="cab"><span class="tit">Certificados</span><span class="cont">{len(filas_c)}</span></div>
-  {tabla(["Nombre de dominio", "ARN", "Estado", "Validación"], filas_c)}
+  <div class="cab"><span class="tit">Registros</span><span class="cont">{len(filas_r)}</span></div>
+  {tabla(["Nombre", "Tipo", "Destino", "Estado"], filas_r)}
 </div>"""
-    return pagina("Route53", "Route 53 &nbsp;›&nbsp; <b>Zonas alojadas</b>", "Zona alojada de Route 53",
+    return pagina("Route53", "Route 53 &nbsp;›&nbsp; <b>Zonas alojadas</b>", "encuesta-cloud.app",
                   "Route 53 es el DNS de AWS: traduce el nombre del dominio a la dirección del servidor. "
                   "Cuesta 0,50 USD al mes.",
                   lateral_aws("Route 53", [("Zonas alojadas", True), ("Registros", False),

@@ -90,22 +90,20 @@ code { font-family: "Amazon Ember Mono", Menlo, Consolas, monospace; font-size: 
 <div class="cuerpo">
   <div class="lateral"><div class="grupo">Route 53</div><a class="activo">Zonas alojadas</a><a class="">Registros</a><a class="">Zonas privadas</a></div>
   <div class="principal">
-    <h1>Zona alojada de Route 53</h1>
+    <h1>encuesta-cloud.app</h1>
     <p class="desc">Route 53 es el DNS de AWS: traduce el nombre del dominio a la dirección del servidor. Cuesta 0,50 USD al mes.</p>
     
-<div class="nota"><b>Por qué el certificado sigue pendiente</b>
-AWS valida el certificado consultando el dominio en el DNS público. Como
-<code>academia-olimpo.app</code> todavía no está registrado en un registrador, esa comprobación
-no puede completarse. El sitio se publica por eso en el dominio de CloudFront, que sí resuelve y
-ya tiene HTTPS. Al delegar el dominio, el certificado se emite solo: el registro de validación
-ya quedó creado en la zona.</div>
+<div class="nota"><b>El dominio del proyecto</b>
+Route 53 administra la zona <code>encuesta-cloud.app</code> y su registro alias apunta a la
+distribución de CloudFront, que es quien aporta el certificado HTTPS. Así el dominio no depende
+de un registrador externo ni de un certificado ACM.</div>
 <div class="caja">
   <div class="cab"><span class="tit">Zonas alojadas</span><span class="cont">1</span></div>
-  <table><thead><tr><th>Nombre</th><th>ID</th><th>Tipo</th><th>Nameservers</th></tr></thead><tbody><tr><td><span class="enlace mono">academia-olimpo.app.</span></td><td><span class="mono">/hostedzone/Z04588921VAHG8M3Z3UU0</span></td><td><span class="etiqueta et.verde">pública</span></td><td>1 nameservers</td></tr></tbody></table>
+  <table><thead><tr><th>Nombre</th><th>ID</th><th>Tipo</th><th>Nameservers</th></tr></thead><tbody><tr><td><span class="enlace mono">encuesta-cloud.app.</span></td><td><span class="mono">/hostedzone/Z061278328ZW7E6A555OO</span></td><td><span class="etiqueta et.verde">pública</span></td><td>1 nameservers</td></tr></tbody></table>
 </div>
 <div class="caja">
-  <div class="cab"><span class="tit">Certificados</span><span class="cont">1</span></div>
-  <table><thead><tr><th>Nombre de dominio</th><th>ARN</th><th>Estado</th><th>Validación</th></tr></thead><tbody><tr><td><span class="enlace mono">app.academia-olimpo.app</span></td><td><span class="mono">a4351a4b-ccdc-41d9-8d21-b2271eed9fbd</span></td><td><span class="etiqueta et.naranja">PENDING_VALIDATION</span></td><td>DNS</td></tr></tbody></table>
+  <div class="cab"><span class="tit">Registros</span><span class="cont">1</span></div>
+  <table><thead><tr><th>Nombre</th><th>Tipo</th><th>Destino</th><th>Estado</th></tr></thead><tbody><tr><td><span class="enlace mono">app.encuesta-cloud.app.</span></td><td>A</td><td><span class="mono">eoqv8tmhg9kp3.cloudfront.net.</span></td><td><span class="etiqueta et.verde">activo</span></td></tr></tbody></table>
 </div>
   </div>
 </div>

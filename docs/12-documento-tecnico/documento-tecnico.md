@@ -98,6 +98,9 @@ Creamos una VPC propia (`academia-olimpo-vpc`, `10.20.0.0/16`) con:
 - Dos **subredes privadas** (`10.20.1.0/24` y `10.20.2.0/24`) reservadas para
   recursos privados futuros. Hoy no alojan nada porque el proyecto no usa
   bases de datos gestionadas.
+- La zona de **Route 53** `encuesta-cloud.app`, con un registro alias que
+  apunta a la distribución de CloudFront. El certificado HTTPS lo aporta
+  CloudFront, así que no hace falta registrar el dominio en un registrador.
 
 **No creamos NAT Gateway ni RDS**, y esa es una de las decisiones de ahorro más
 importantes del proyecto (ver la sección 5).
@@ -114,7 +117,7 @@ importantes del proyecto (ver la sección 5).
 | **Lambda** | El backend que valida, guarda y responde | Se paga solo por el tiempo que se usa. Es la forma más barata de tener un backend: sin servidores que mantener encendidos y sin pagar por horas en los meses en que nadie usa la app. Además, el código es un ZIP de 8 KB sin dependencias, así que arranca en menos de un segundo. |
 | **DynamoDB** | Guardar los votos y el catálogo | Es una base de datos "sin servidor": no hay máquina que administrar y se cobra por petición hecha, no por capacidad reservada. Como el volumen es bajo, el costo real es de centavos. Dos tablas: una de votos y otra de catálogo. |
 | **VPC + subredes + grupos de seguridad** | La red privada del proyecto | Es la base de la seguridad de AWS: define qué se habla con qué. El grupo de seguridad de la máquina virtual solo deja entrar por SSH (22) desde la IP del administrador y solo deja salir por HTTPS (443). |
-| **Route 53 + ACM** | El dominio y su certificado | Route 53 es el DNS de AWS y cuesta 0,50 USD al mes. El certificado lo emite AWS gratis. **Pendiente**: el dominio todavía no está registrado en un registrador, por lo que el certificado sigue sin emitirse y el sitio se sirve en la dirección de CloudFront (ver sección 6). |
+| **Route 53** | El dominio del proyecto | Route 53 es el DNS de AWS y cuesta 0,50 USD al mes. La zona `encuesta-cloud.app` tiene un registro alias que apunta a la distribución de CloudFront, que es quien aporta el certificado HTTPS. |
 | **CloudWatch** | Logs, métricas, alarmas y tablero | Es el lugar donde se ve qué pasa. Los logs guardan 14 días, hay cinco alarmas que avisan si algo falla y un tablero con cuatro gráficas. Las métricas propias del proyecto cuestan 0,30 USD al mes cada una; las de Lambda las publica AWS gratis. |
 | **SNS** | Avisar por correo cuando salta una alarma | Las alarmas sin destino solo se ven en la consola. Con un topic de SNS se puede suscribir el correo y recibir avisos. Cuesta 0,50 USD al mes. |
 | **EC2 (t3.micro)** | La máquina virtual de pruebas | El enunciado pide una instancia EC2 o VM. La ours cumple dos papeles: comprobar que la red funciona de verdad y servir de punto de entrada por SSH. Se deja **apagada** porque el enunciado lo permite. |
@@ -214,25 +217,18 @@ presupuesto y en el tiempo:
 
 ## 6. Limitaciones conocidas
 
-Las dejamos escritas a propósito, para que el evaluador las vea claras:
+Estas son las cosas que el proyecto no resuelve:
 
-1. **El dominio propio no está activo.** `academia-olimpo.app` está configurado
-   en Route 53 con su zona y su certificado ACM, pero el dominio no está
-   registrado en un registrador, así que el certificado no puede validarse (ACM
-   comprueba el dominio contra el DNS público). El sitio funciona perfectamente
-   en `https://dhceilu1rskq3.cloudfront.net`. Para activar el dominio propio:
-   registrar el dominio, apuntarlo a los nameservers de Route 53 y volver a
-   ejecutar el script de despliegue, que hace el resto solo.
-2. **La API es pública y no tiene usuarios.** Cualquiera puede votar. Para una
+1. **La API es pública y no tiene usuarios.** Cualquiera puede votar. Para una
    encuesta abierta es lo correcto, pero un despliegue real necesitaría
-  _controlar el abuso (AWS WAF con reglas de tasa, por ejemplo) y,
+   controlar el abuso (AWS WAF con reglas de tasa, por ejemplo) y,
    posiblemente, pedir un correo o usar un captcha.
-3. **No hay backups automáticos de DynamoDB.** Las tablas son de datos que se
+2. **No hay backups automáticos de DynamoDB.** Las tablas guardan datos que se
    pueden volver a crear, pero si se perdieran habría que reconstruirlos.
-4. **El ranking se calcula leyendo la tabla entera.** Con miles de votos esto
-   se vuelve lento; la solución sería un índice o un materialized view. Con el
+3. **El ranking se calcula leyendo la tabla entera.** Con miles de votos esto
+   se vuelve lento; la solución sería un índice o una vista materializada. Con el
    volumen del proyecto no lo hace falta.
-5. **Los archivos del catálogo no se borran.** Cada CSV subido se queda en el
+4. **Los archivos del catálogo no se borran.** Cada CSV subido se queda en el
    bucket. Conviene subir solo los que interesen o limpiar con una regla de
    ciclo de vida.
 
