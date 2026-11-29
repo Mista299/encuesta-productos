@@ -30,7 +30,6 @@ import {
   obtenerResultados,
   obtenerSalud,
   obtenerVotos,
-  sondear,
 } from "./api.js";
 
 /* ------------------------------------------------------------------ */
@@ -78,15 +77,6 @@ const RUBRO = {
 
 const OPCION_OTRO = "__otro__";
 
-/** Rutas que comprueba el verificador de la vista de servicio. */
-const RUTAS_VERIFICADOR = [
-  { ruta: "/salud", metodo: "GET" },
-  { ruta: "/health", metodo: "GET" },
-  { ruta: "/catalogo", metodo: "GET" },
-  { ruta: "/resultados", metodo: "GET" },
-  { ruta: "/votos?limite=1", metodo: "GET" },
-];
-
 /** Mensaje para cuando la API todavía no tiene la URL definitiva. */
 const MENSAJE_SIN_API =
   "La API todavía no está configurada. Define API_BASE en js/config.js para conectar con el servicio.";
@@ -132,11 +122,6 @@ function activarPestana(nombre, moverFoco = false) {
     history.replaceState(null, "", `#${nombre}`);
   }
 
-  // La tabla de comprobación de rutas se rellena la primera vez que se abre
-  // la vista de servicio.
-  if (nombre === "servicio" && !$("tabla-rutas-cuerpo").children.length) {
-    comprobarRutas();
-  }
 }
 
 pestanas.forEach((pestana, indice) => {
@@ -712,7 +697,7 @@ async function cargarVotos() {
 }
 
 /* ------------------------------------------------------------------ */
-/* Vista de servicio: salud y verificador /health                       */
+/* Vista de servicio: estado del backend y datos de la conexion          */
 /* ------------------------------------------------------------------ */
 
 async function cargarSalud() {
@@ -767,67 +752,6 @@ function pintarFilaRuta(ruta) {
   return { fila, celdaEstado, celdaLatencia };
 }
 
-async function comprobarRutas() {
-  const cuerpo = $("tabla-rutas-cuerpo");
-  vaciar(cuerpo);
-
-  if (!apiConfigurada()) {
-    RUTAS_VERIFICADOR.forEach((ruta) => {
-      const { fila, celdaEstado, celdaLatencia } = pintarFilaRuta(ruta);
-      celdaEstado.textContent = "Sin configurar";
-      celdaEstado.classList.add("celda-estado--error");
-      celdaLatencia.textContent = "—";
-      cuerpo.appendChild(fila);
-    });
-    return;
-  }
-
-  await Promise.all(
-    RUTAS_VERIFICADOR.map(async (ruta) => {
-      const { fila, celdaEstado, celdaLatencia } = pintarFilaRuta(ruta);
-      cuerpo.appendChild(fila);
-      const resultado = await sondear(ruta.ruta);
-      if (resultado.ok) {
-        celdaEstado.textContent = `Correcto (${resultado.status})`;
-        celdaEstado.classList.add("celda-estado--ok");
-      } else if (resultado.status > 0) {
-        celdaEstado.textContent = `Error (${resultado.status})`;
-        celdaEstado.classList.add("celda-estado--error");
-      } else {
-        celdaEstado.textContent = resultado.motivo === "timeout" ? "Sin respuesta (tiempo agotado)" : "Sin respuesta";
-        celdaEstado.classList.add("celda-estado--error");
-      }
-      celdaLatencia.textContent = `${fmtEntero.format(resultado.ms)} ms`;
-    }),
-  );
-}
-
-async function verificarHealth() {
-  const boton = $("btn-verificar-health");
-  const estadoTexto = $("verificador-estado");
-  boton.disabled = true;
-  boton.textContent = "Comprobando…";
-  estadoTexto.textContent = "Comprobando /health…";
-
-  const resultado = await sondear("/health");
-  if (resultado.ok) {
-    estadoTexto.textContent = `/health respondió ${resultado.status} en ${resultado.ms} ms.`;
-  } else if (resultado.status > 0) {
-    estadoTexto.textContent =
-      `/health respondió ${resultado.status} en ${resultado.ms} ms. ` +
-      "Esa ruta no está expuesta por la API: el endpoint de salud del contrato es /salud.";
-  } else {
-    estadoTexto.textContent =
-      resultado.motivo === "timeout"
-        ? "/health no respondió: se agotó el tiempo de espera."
-        : "/health no respondió: no hay conexión con el origen de la API.";
-  }
-
-  boton.disabled = false;
-  boton.textContent = "Comprobar /health";
-  await comprobarRutas();
-}
-
 
 /* ------------------------------------------------------------------ */
 /* Acciones manuales                                                    */
@@ -836,7 +760,6 @@ async function verificarHealth() {
 $("btn-refrescar-resultados").addEventListener("click", () => cargarResultados());
 $("btn-refrescar-votos").addEventListener("click", () => cargarVotos());
 $("btn-refrescar-salud").addEventListener("click", () => cargarSalud());
-$("btn-verificar-health").addEventListener("click", () => verificarHealth());
 
 /* ------------------------------------------------------------------ */
 /* Arranque                                                             */

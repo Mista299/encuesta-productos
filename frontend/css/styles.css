@@ -1072,23 +1072,6 @@ select.control {
   font-size: 0.875rem;
 }
 
-.hoja--verificador .verificador {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--paso-4);
-  margin-top: var(--paso-4);
-  padding: var(--paso-4);
-  background: var(--papel);
-  border: 1px solid var(--linea);
-}
-
-.verificador__estado {
-  margin: 0;
-  font-size: 0.9375rem;
-  flex: 1 1 14rem;
-}
-
 .tabla {
   width: 100%;
   margin-top: var(--paso-4);

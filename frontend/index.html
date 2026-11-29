@@ -232,34 +232,6 @@
             </dl>
           </div>
         </div>
-
-        <div class="hoja hoja--verificador">
-          <h2 class="titulo-seccion">Verificador /health</h2>
-          <p class="bajada">
-            Sondea la ruta <code>/health</code> del origen de la API y muestra el
-            código HTTP y la latencia. Es un diagnóstico de la capa HTTP; el
-            endpoint de salud del contrato es <code>/salud</code>.
-          </p>
-          <div class="verificador">
-            <p class="verificador__estado" id="verificador-estado" role="status" aria-live="polite">Sin comprobar.</p>
-            <button class="boton boton--primario" type="button" id="btn-verificar-health" aria-label="Comprobar la ruta /health del servicio">Comprobar /health</button>
-          </div>
-
-          <h3 class="subtitulo">Comprobación de rutas</h3>
-          <table class="tabla">
-            <caption class="tabla__pie">Última comprobación de cada ruta del contrato.</caption>
-            <thead>
-              <tr>
-                <th scope="col">Ruta</th>
-                <th scope="col">Método</th>
-                <th scope="col">Resultado</th>
-                <th scope="col">Latencia</th>
-              </tr>
-            </thead>
-            <tbody id="tabla-rutas-cuerpo"></tbody>
-          </table>
-        </div>
-
       </div>
     </section>
   </main>

@@ -203,44 +203,6 @@ export async function crearVoto({ producto, puntaje, comentario }) {
 /* Sesión y diagnóstico                                                */
 /* ------------------------------------------------------------------ */
 
-/**
- * Sondea una ruta sin lanzar errores: devuelve el código HTTP y la latencia.
- * Se usa en el verificador de /health y en la comprobación de rutas.
- */
-export async function sondear(ruta) {
-  const inicio = performance.now();
-  const controlador = new AbortController();
-  const temporizador = setTimeout(() => controlador.abort(), API_TIMEOUT_MS);
-  try {
-    const respuesta = await fetch(`${API_BASE}${ruta}`, {
-      method: "GET",
-      headers: cabeceras(null, false),
-      signal: controlador.signal,
-      mode: "cors",
-      credentials: "omit",
-      cache: "no-store",
-    });
-    await respuesta.text();
-    return {
-      ruta,
-      ok: respuesta.ok,
-      status: respuesta.status,
-      ms: Math.round(performance.now() - inicio),
-      motivo: null,
-    };
-  } catch (error) {
-    return {
-      ruta,
-      ok: false,
-      status: 0,
-      ms: Math.round(performance.now() - inicio),
-      motivo: error && error.name === "AbortError" ? "timeout" : "red",
-    };
-  } finally {
-    clearTimeout(temporizador);
-  }
-}
-
 /** ¿La API ya fue configurada por el despliegue? */
 export function apiConfigurada() {
   return !/REEMPLAZAR/i.test(API_BASE);
