@@ -220,11 +220,13 @@ correo:
 invocaciones y errores, duración de la invocación, votos registrados y
 fallidos, y consumo de DynamoDB.
 
-**Para que las alarmas lleguen al correo.** Las cinco alarmas escriben en un
-topic de SNS (`academia-olimpo-alarmas`). Con el topic creado pero sin
-suscriptores, el estado de la alarma cambia y se ve en la consola, pero
-nadie se entera: es un buzón sin destinatario. La suscripción se hace una
-sola vez y se confirma desde el correo:
+**Las alarmas avisan por correo (opcional).** Las cinco alarmas escriben en un
+topic de SNS (`academia-olimpo-alarmas`). El topic está creado, de modo que
+las alarmas funcionan por completo y su estado se ve en la consola: eso es lo
+que el enunciado pide. Suscribirse al topic es un extra para que el aviso
+llegue también al correo en vez de tener que abrir la consola; si no se
+suscribe, el único efecto es que no llega el correo, y las alarmas siguen
+funcionando igual. El comando, por si se quiere:
 
 ```bash
 aws sns subscribe --region us-east-1 \
