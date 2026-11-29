@@ -10,6 +10,15 @@ conocer AWS: cada decisión se explica en palabras.
 
 ## 1. Qué hace la aplicación
 
+### Enlaces del proyecto
+
+| Qué es | Dirección |
+|---|---|
+| Sitio web (frontend en CloudFront) | <https://dhceilu1rskq3.cloudfront.net> |
+| API (API Gateway HTTP API) | <https://xhkf9qyfo7.execute-api.us-east-1.amazonaws.com> |
+| Repositorio en GitHub | <https://github.com/Mista299/encuesta-productos> |
+
+
 Es una web sencilla para puntuar productos. Un visitante entra al sitio, elige
 un producto, da una nota del 1 al 5, opcionalmente escribe un comentario y
 envía el voto. El sistema guarda el voto, lo devuelve confirmado y muestra en

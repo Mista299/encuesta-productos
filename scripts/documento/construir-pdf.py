@@ -173,6 +173,9 @@ figcaption b { font-weight: bold; }
 .nota-doc { background: #f2f7fc; border: 0.5pt solid #b8cfe4; border-left: 3pt solid #0972d3;
   padding: 7pt 11pt; margin: 8pt 0 12pt; font-size: 10.5pt; }
 .nota-doc b { display: block; margin-bottom: 3pt; }
+a { color: #0972d3; text-decoration: none; }
+a.enlace { font-family: "DejaVu Sans Mono", monospace; font-size: 9.5pt; }
+.portada .enlaces a { color: #16457e; }
 
 /* --- Indice --- */
 #indice { page-break-after: always; }
@@ -210,7 +213,7 @@ def portada() -> str:
     <b>Fecha:</b> {CIUDAD}, {ANIO}
   </div>
   <div class="enlaces">
-    {"<br>".join(f'<b>{html.escape(n)}</b><br>{html.escape(u)}' for n, u in ENLACES)}
+    {"<br>".join(f'<b>{html.escape(n)}</b><br><a href="{html.escape(u)}">{html.escape(u)}</a>' for n, u in ENLACES)}
   </div>
   <div class="pied">{FACULTAD.title().replace("De ", "de ")}<br>Universidad de Antioquia</div>
 </div>"""
@@ -271,7 +274,7 @@ def main() -> int:
     enlaces_html = """
 <h3>Enlaces del proyecto</h3>
 <table><thead><tr><th>Qué es</th><th>Dirección</th></tr></thead><tbody>
-""" + "".join(f"<tr><td>{html.escape(n)}</td><td><code>{html.escape(u)}</code></td></tr>"
+""" + "".join(f'<tr><td>{html.escape(n)}</td><td><a class="enlace" href="{html.escape(u)}">{html.escape(u)}</a></td></tr>'
                 for n, u in ENLACES) + """
 </tbody></table>"""
 
