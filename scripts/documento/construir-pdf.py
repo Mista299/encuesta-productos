@@ -53,6 +53,13 @@ SUBTITULO = "Proyecto final · Cloud Computing 2026-II"
 CIUDAD = "Medellín"
 ANIO = "2026"
 
+# --- Enlaces del proyecto ----------------------------------------------------
+ENLACES = [
+    ("Sitio web (frontend en CloudFront)", "https://dhceilu1rskq3.cloudfront.net"),
+    ("API (API Gateway HTTP API)", "https://xhkf9qyfo7.execute-api.us-east-1.amazonaws.com"),
+    ("Repositorio en GitHub", "https://github.com/Mista299/encuesta-productos"),
+]
+
 # --- Pie de figura de cada imagen de consola --------------------------------
 FIGURAS_CONSOLA = [
     ("01-vpc.png", "VPC del proyecto con sus tres subredes y sus grupos de seguridad."),
@@ -145,15 +152,17 @@ blockquote { border-left: 2.5pt solid #90a4ae; margin: 8pt 0; padding: 4pt 10pt;
 
 /* --- Portada --- */
 .portada { page-break-after: always; text-align: center; }
-.portada .logo { width: 38mm; margin: 0 0 6mm; }
-.portada .uni { font-size: 18pt; font-weight: bold; letter-spacing: 1.2pt; margin: 2mm 0; }
-.portada .fac { font-size: 13pt; font-weight: bold; margin: 1mm 0 12mm; }
-.portada .linea { border-top: 0.8pt solid #000; margin: 0 20mm 10mm; }
-.portada .titulo { font-size: 15pt; font-weight: bold; margin: 4mm 0 3mm; }
-.portada .subtitulo { font-size: 11.5pt; margin-bottom: 11mm; }
-.portada .datos { text-align: center; font-size: 11pt; line-height: 1.55; }
+.portada .logo { width: 32mm; margin: 0 0 4mm; }
+.portada .uni { font-size: 16pt; font-weight: bold; letter-spacing: 1.2pt; margin: 2mm 0; }
+.portada .fac { font-size: 12pt; font-weight: bold; margin: 1mm 0 9mm; }
+.portada .linea { border-top: 0.8pt solid #000; margin: 0 20mm 7mm; }
+.portada .titulo { font-size: 14pt; font-weight: bold; margin: 3mm 0 2mm; }
+.portada .subtitulo { font-size: 11pt; margin-bottom: 8mm; }
+.portada .datos { text-align: center; font-size: 10.5pt; line-height: 1.45; }
 .portada .datos b { font-size: 10.5pt; }
-.portada .pied { margin-top: 10mm; font-size: 10.5pt; }
+.portada .pied { margin-top: 5mm; font-size: 10pt; }
+.portada .enlaces { margin-top: 6mm; font-size: 9pt; color: #333; line-height: 1.35;
+  border-top: 0.5pt solid #999; padding-top: 4mm; }
 
 /* --- Figuras --- */
 figure { margin: 10pt 0; page-break-inside: avoid; text-align: center; }
@@ -161,6 +170,9 @@ figure img { max-width: 100%; border: 0.5pt solid #bdbdbd; }
 figcaption { font-size: 10pt; margin-top: 5pt; text-align: center; color: #000; }
 figcaption b { font-weight: bold; }
 .nota-img { font-size: 9.5pt; text-align: center; color: #333; margin-top: 3pt; }
+.nota-doc { background: #f2f7fc; border: 0.5pt solid #b8cfe4; border-left: 3pt solid #0972d3;
+  padding: 7pt 11pt; margin: 8pt 0 12pt; font-size: 10.5pt; }
+.nota-doc b { display: block; margin-bottom: 3pt; }
 
 /* --- Indice --- */
 #indice { page-break-after: always; }
@@ -196,6 +208,9 @@ def portada() -> str:
     <b>Asignatura:</b> {html.escape(ASIGNATURA)}<br>
     <b>Docente:</b> {html.escape(DOCENTE)}<br><br>
     <b>Fecha:</b> {CIUDAD}, {ANIO}
+  </div>
+  <div class="enlaces">
+    {"<br>".join(f'<b>{html.escape(n)}</b><br>{html.escape(u)}' for n, u in ENLACES)}
   </div>
   <div class="pied">{FACULTAD.title().replace("De ", "de ")}<br>Universidad de Antioquia</div>
 </div>"""
@@ -253,14 +268,27 @@ def main() -> int:
     flujo = (DOCS / "02-arquitectura" / "diagrama-flujo-datos.png").as_uri()
     panel = (DOCS / "02-arquitectura" / "captura-panel.png").as_uri()
 
+    enlaces_html = """
+<h3>Enlaces del proyecto</h3>
+<table><thead><tr><th>Qué es</th><th>Dirección</th></tr></thead><tbody>
+""" + "".join(f"<tr><td>{html.escape(n)}</td><td><code>{html.escape(u)}</code></td></tr>"
+                for n, u in ENLACES) + """
+</tbody></table>"""
+
     evidencia = ["""
-<h2 id="sec-9">9. Evidencia del despliegue en AWS</h2>
-<p>Todo lo que se muestra en esta sección se leyó de la cuenta real
-(<code>914800441079</code>, región <code>us-east-1</code>) en el momento de redactar este
-documento, con la AWS CLI. Las imágenes son recreaciones de las paneles de la consola de AWS
-generadas a partir de esos datos: reproducen el aspecto y la información de la consola, pero no
-son capturas de pantalla de una sesión real, porque el acceso a la consola exige usuario y
-contraseña de la cuenta.</p>
+<h2 id="sec-9">9. Evidencia del despliegue en AWS</h2>""" + enlaces_html + """
+<div class="nota-doc"><b>Sobre el origen de estas imágenes</b>
+No son capturas de pantalla de una sesión real en la consola de AWS, y tampoco proceden de
+ningún generador de imágenes con inteligencia artificial. Son <b>recreaciones programadas</b>:
+un programa escribe el HTML que reproduce el aspecto de cada panel, le inyecta los datos que
+lee de la cuenta con la AWS CLI en el momento de generar la imagen, y lo convierte en PNG con
+un navegador sin ventana. Es decir, <b>el aspecto es una reconstrucción y los datos son
+reales</b>: cada identificador, cada cifra y cada estado que aparece aquí se leyó de la
+cuenta <code>914800441079</code> (región <code>us-east-1</code>) con los comandos que se
+listan en el apéndice. No se usó ninguna captura de pantalla ni ninguna imagen generada por
+un modelo.</div>
+<p>La única imagen que sí es una captura real es la <b>Figura 9.3</b>: el panel funcionando en
+el navegador.</p>
 """]
     evidencia.append(figura(arq, "<b>Figura 9.1:</b> Arquitectura de Encuesta de Productos en AWS.",
                             "Iconos oficiales de AWS (biblioteca aws4 de Draw.io); los números "
@@ -269,8 +297,10 @@ contraseña de la cuenta.</p>
                             "El recorrido de un voto, desde que el visitante abre el sitio hasta "
                             "que ve la confirmación, y el camino alterno del catálogo."))
     evidencia.append(figura(panel, "<b>Figura 9.3:</b> El panel funcionando en el navegador.",
-                            "Captura real del sitio desplegado, con el ranking de resultados."))
+                            "Captura real del sitio desplegado, con un voto ya registrado."))
+    evidencia.append("<h3>9.1 Los diagramas</h3>")
 
+    evidencia.append("<h3>9.2 Los paneles de la consola de AWS</h3>")
     numero = 4
     for nombre, pie in FIGURAS_CONSOLA:
         ruta = (DOCS / "imagenes-consola" / nombre).as_uri()
@@ -278,6 +308,29 @@ contraseña de la cuenta.</p>
             continue
         numero += 1
         evidencia.append(figura(ruta, f"<b>Figura 9.{numero}:</b> {pie}"))
+
+    # --- CloudWatch y costos: figuras propias ---
+    metricas = (DOCS / "imagenes-consola" / "12-metricas.png")
+    tablero = (DOCS / "imagenes-consola" / "13-tablero.png")
+    calculadora = (DOCS / "imagenes-consola" / "14-calculadora.png")
+    if metricas.exists():
+        evidencia.append("<h3>9.3 CloudWatch: las métricas y el tablero</h3>")
+        evidencia.append(figura(metricas.as_uri(),
+                                "<b>Figura 9.15:</b> Gráfica de las métricas del proyecto con los datos "
+                                "reales leídos de CloudWatch.",
+                                "Invocaciones y Errores son métricas nativas de Lambda; "
+                                "VotosRegistrados y VotosFallidos las publica la propia función."))
+    if tablero.exists():
+        evidencia.append(figura(tablero.as_uri(),
+                                "<b>Figura 9.16:</b> El tablero del proyecto con los cuatro widgets y sus valores.",
+                                "Invocaciones y errores, duración de la invocación, votos registrados y "
+                                "fallidos, y consumo de DynamoDB."))
+    if calculadora.exists():
+        evidencia.append("<h3>9.4 El presupuesto: la calculadora de costos</h3>")
+        evidencia.append(figura(calculadora.as_uri(),
+                                "<b>Figura 9.17:</b> Los parámetros cargados en el AWS Pricing Calculator y el "
+                                "presupuesto resultante.",
+                                "Región us-east-1, con la máquina apagada y sin NAT Gateway ni RDS."))
 
     # --- Apéndice de comandos ---
     apendice = ["<h2 id=\"sec-10\">10. Apéndice: todos los comandos de la AWS CLI</h2>",

@@ -1,0 +1,131 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><style>
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: #f2f3f3; color: #16191f;
+  font-family: "Amazon Ember", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 13px; line-height: 1.45; -webkit-font-smoothing: antialiased;
+}
+.barra {
+  height: 40px; background: #232f3e; display: flex; align-items: center;
+  padding: 0 14px; gap: 14px; color: #fff;
+}
+.barra .aws { font-weight: 700; font-size: 19px; letter-spacing: .4px; color: #ff9900; }
+.barra .aws span { color: #fff; }
+.barra .servicios { font-size: 13px; color: #d5dbdb; display: flex; gap: 6px; align-items: center; }
+.barra .buscador {
+  flex: 1; max-width: 620px; background: #fff; color: #5f6b7a;
+  border-radius: 4px; padding: 5px 10px; font-size: 12px;
+}
+.barra .der { margin-left: auto; display: flex; align-items: center; gap: 16px; font-size: 12px; color: #d5dbdb; }
+.barra .der .region { font-weight: 700; color: #fff; }
+.migas { padding: 10px 20px 0; font-size: 12px; color: #5f6b7a; }
+.migas b { color: #16191f; font-weight: 700; }
+.cuerpo { display: flex; align-items: flex-start; padding: 6px 20px 20px; gap: 16px; }
+.lateral {
+  width: 208px; flex: 0 0 208px; background: #fff; border: 1px solid #d5dbdb;
+  border-radius: 8px; padding: 10px 0; font-size: 12.5px;
+}
+.lateral .grupo { padding: 8px 14px 4px; font-weight: 700; color: #5f6b7a; font-size: 11px;
+  text-transform: uppercase; letter-spacing: .5px; }
+.lateral a { display: block; padding: 5px 14px; color: #545b64; text-decoration: none; }
+.lateral a.activo { color: #0972d3; font-weight: 700; border-left: 3px solid #0972d3; padding-left: 11px; }
+.principal { flex: 1; min-width: 0; }
+h1 { font-size: 20px; margin: 4px 0 4px; font-weight: 700; }
+.desc { color: #5f6b7a; margin: 0 0 12px; max-width: 1000px; }
+.barra-botones { display: flex; gap: 8px; margin-bottom: 12px; }
+.btn { border: 1px solid #879596; background: #fff; border-radius: 2px; padding: 5px 13px;
+  font-size: 12.5px; color: #16191f; font-weight: 700; }
+.btn.primario { background: #0972d3; border-color: #0972d3; color: #fff; }
+.caja { background: #fff; border: 1px solid #d5dbdb; border-radius: 8px; margin-bottom: 14px; }
+.caja .cab { padding: 10px 14px; border-bottom: 1px solid #d5dbdb; display: flex;
+  align-items: center; gap: 10px; }
+.caja .cab .tit { font-weight: 700; font-size: 13.5px; }
+.caja .cab .cont { color: #5f6b7a; font-size: 12px; }
+.filtro { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+.filtro .campo { border: 1px solid #879596; border-radius: 2px; padding: 4px 9px; color: #808a92;
+  font-size: 12px; min-width: 250px; }
+table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+th { background: #fafafa; text-align: left; padding: 8px 14px; color: #5f6b7a;
+  font-weight: 700; font-size: 11.5px; text-transform: uppercase; letter-spacing: .4px;
+  border-bottom: 1px solid #d5dbdb; white-space: nowrap; }
+td { padding: 8px 14px; border-bottom: 1px solid #eaeded; vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+td.mono, .mono { font-family: "Amazon Ember Mono", Menlo, Consolas, monospace; font-size: 12px; }
+a.enlace { color: #0972d3; text-decoration: none; }
+a.enlace:hover { text-decoration: underline; }
+.etiqueta { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 11px;
+  font-weight: 700; border: 1px solid; }
+.et.verde { color: #037f0c; border-color: #a6d9a8; background: #f2fcf3; }
+.et.azul { color: #0972d3; border-color: #a4c8f5; background: #f2f8ff; }
+.et.rojo { color: #b3261e; border-color: #eaa6a3; background: #fff6f5; }
+.et.gris { color: #5f6b7a; border-color: #d5dbdb; background: #f7f7f7; }
+.et.naranja { color: #8a4b08; border-color: #f5c08a; background: #fff8f0; }
+.pie { color: #5f6b7a; font-size: 11.5px; padding: 8px 14px; border-top: 1px solid #eaeded; }
+.grafico { display: flex; align-items: flex-end; gap: 10px; height: 170px; padding: 16px 18px 0; }
+.col { display: flex; flex-direction: column; align-items: center; flex: 1; height: 100%; justify-content: flex-end; }
+.barra-grupo { display: flex; align-items: flex-end; gap: 2px; width: 100%; flex: 1 1 auto; min-height: 0; }
+.eje { flex: 0 0 auto; }
+.b { flex: 1; min-height: 1px; border-radius: 2px 2px 0 0; }
+.b.inv { background: #0972d3; } .b.err { background: #d13212; }
+.b.vot { background: #1d8102; } .b.fal { background: #ff9900; }
+.eje { font-size: 10.5px; color: #5f6b7a; margin-top: 5px; }
+.leyenda-grafico { display: flex; gap: 18px; padding: 8px 18px 12px; font-size: 12px; color: #16191f; }
+.leyenda-grafico .p { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; }
+.leyenda-grafico .p.inv { background: #0972d3; } .leyenda-grafico .p.err { background: #d13212; }
+.leyenda-grafico .p.vot { background: #1d8102; } .leyenda-grafico .p.fal { background: #ff9900; }
+.nota { background: #fff; border: 1px solid #d5dbdb; border-left: 4px solid #0972d3;
+  border-radius: 8px; padding: 10px 14px; font-size: 12.5px; color: #16191f; margin-bottom: 14px; }
+.nota b { display: block; margin-bottom: 3px; }
+code { font-family: "Amazon Ember Mono", Menlo, Consolas, monospace; font-size: 12px;
+  background: #f4f4f4; padding: 1px 5px; border-radius: 3px; }
+</style></head>
+<body>
+<div class="barra">
+  <div class="aws">aws <span>Services</span></div>
+  <div class="servicios">☰ &nbsp; Todos los servicios</div>
+  <div class="buscador">Buscar en AWS (⌘K)</div>
+  <div class="der"><span class="region">N. Virginia ▾</span><span>?</span><span>🔔</span><span>▾</span></div>
+</div>
+<div class="migas">AWS Pricing Calculator &nbsp;›&nbsp; <b>Estimate my cost</b></div>
+<div class="cuerpo">
+  <div class="lateral"><div class="grupo">Calculadora</div><a class="activo">Estimate my cost</a><a class="">Savings Plans</a><a class="">Reserved Instances</a></div>
+  <div class="principal">
+    <h1>Estimate my cost — Encuesta de Productos</h1>
+    <p class="desc">Parametros cargados en el AWS Pricing Calculator para la region us-east-1.</p>
+    
+<div class="nota"><b>Cómo se calculo el presupuesto</b>
+Los valores de esta pantalla son los que se cargaron en el AWS Pricing Calculator
+(<code>calculator.aws</code>) para la región <b>US East (N. Virginia)</b>. El total se puede
+recalcular en cualquier momento con <code>python3 scripts/costos/estimar-costos.py</code>.</div>
+<div class="caja">
+  <div class="cab"><span class="tit">Amazon EC2</span><span class="cont">Instancias · t3.micro</span></div>
+  <table><thead><tr><th>Parámetro</th><th>Valor</th></tr></thead><tbody><tr><td>Región</td><td><span class="mono">US East (N. Virginia) - us-east-1</span></td></tr><tr><td>Tipo de instancia</td><td><span class="mono">t3.micro</span></td></tr><tr><td>Sistema operativo</td><td><span class="mono">Ubuntu</span></td></tr><tr><td>Horas al mes</td><td><span class="mono">730</span></td></tr><tr><td>Costo</td><td><span class="mono">7,59 USD/mes</span> <span class="etiqueta et.gris">instancia apagada: 0,00</span></td></tr></tbody></table>
+</div>
+<div class="caja">
+  <div class="cab"><span class="tit">Amazon EBS</span><span class="cont">Volúmenes</span></div>
+  <table><thead><tr><th>Parámetro</th><th>Valor</th></tr></thead><tbody><tr><td>Volumen</td><td><span class="mono">gp3 · 8 GB</span></td></tr><tr><td>Costo</td><td><span class="mono">0,64 USD/mes</span></td></tr></tbody></table>
+</div>
+<div class="caja">
+  <div class="cab"><span class="tit">Amazon VPC</span><span class="cont">Red</span></div>
+  <table><thead><tr><th>Parámetro</th><th>Valor</th></tr></thead><tbody><tr><td>Direcciones IP elásticas</td><td><span class="mono">1</span></td></tr><tr><td>Costo</td><td><span class="mono">3,65 USD/mes</span></td></tr><tr><td>NAT Gateway</td><td><span class="etiqueta et.verde">no se crea (ahorra 32 USD/mes)</span></td></tr></tbody></table>
+</div>
+<div class="caja">
+  <div class="cab"><span class="tit">AWS Lambda</span><span class="cont">Funciones</span></div>
+  <table><thead><tr><th>Parámetro</th><th>Valor</th></tr></thead><tbody><tr><td>Invocaciones al mes</td><td><span class="mono">1.500</span></td></tr><tr><td>Memoria</td><td><span class="mono">512 MB</span></td></tr><tr><td>Duración media</td><td><span class="mono">0,3 s</span></td></tr><tr><td>Costo</td><td><span class="mono">0,00 USD/mes</span> <span class="etiqueta et.verde">dentro del free tier</span></td></tr></tbody></table>
+</div>
+<div class="caja">
+  <div class="cab"><span class="tit">Amazon DynamoDB</span><span class="cont">Tablas</span></div>
+  <table><thead><tr><th>Parámetro</th><th>Valor</th></tr></thead><tbody><tr><td>Modo de facturación</td><td><span class="mono">On demand</span></td></tr><tr><td>Escrituras / lecturas al mes</td><td><span class="mono">500 WRU · 1.000 RRU</span></td></tr><tr><td>Costo</td><td><span class="mono">0,00 USD/mes</span></td></tr></tbody></table>
+</div>
+<div class="caja">
+  <div class="cab"><span class="tit">Amazon API Gateway · S3 · CloudFront · Route 53 · CloudWatch · SNS</span>
+    <span class="cont">Resto de servicios</span></div>
+  <table><thead><tr><th>Servicio</th><th>Volumen estimado</th><th>Costo</th></tr></thead><tbody><tr><td>Amazon API Gateway (HTTP API)</td><td><span class="mono">1.500 peticiones</span></td><td><span class="mono">0,00 USD</span></td></tr><tr><td>Amazon S3</td><td><span class="mono">0,05 GB · 2.000 peticiones</span></td><td><span class="mono">0,00 USD</span></td></tr><tr><td>Amazon CloudFront</td><td><span class="mono">0,05 GB · 2.000 peticiones</span></td><td><span class="mono">0,00 USD</span></td></tr><tr><td>Amazon Route 53</td><td><span class="mono">1 zona alojada</span></td><td><span class="mono">0,50 USD</span></td></tr><tr><td>Amazon CloudWatch</td><td><span class="mono">3 métricas propias · 0,2 GB de logs</span></td><td><span class="mono">0,91 USD</span></td></tr><tr><td>Amazon SNS</td><td><span class="mono">1 topic</span></td><td><span class="mono">0,50 USD</span></td></tr><tr><td>AWS Certificate Manager</td><td><span class="mono">1 certificado</span></td><td><span class="mono">0,00 USD</span></td></tr></tbody></table>
+</div>
+<div class="caja" style="border:2px solid #0972d3">
+  <div class="cab"><span class="tit">Presupuesto mensual estimado</span></div>
+  <table><thead><tr><th>Escenario</th><th>Costo mensual</th></tr></thead><tbody><tr><td><b>Máquina apagada, con IP elástica reservada (como queda desplegado)</b></td><td><b><span class="mono">6,20 USD/mes</span></b></td></tr><tr><td>Máquina apagada y sin IP elástica reservada</td><td><span class="mono">2,55 USD/mes</span></td></tr><tr><td>Máquina encendida 24/7</td><td><span class="mono">13,79 USD/mes</span></td></tr></tbody></table>
+</div>
+  </div>
+</div>
+</body></html>

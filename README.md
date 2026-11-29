@@ -17,7 +17,10 @@ propias en CloudWatch y un tablero de observabilidad.
 | Consola | https://us-east-1.console.aws.amazon.com |
 | API | `https://xhkf9qyfo7.execute-api.us-east-1.amazonaws.com` |
 | Frontend publicado | `https://dhceilu1rskq3.cloudfront.net/index.html` |
-| Dominio propio | `app.academia-olimpo.app` (pendiente de delegar el dominio, ver `docs/07-aws/despliegue.md` §8) |
+| Dominio propio | `app.academia-olimpo.app` (pendiente de delegar el dominio, ver `docs/07-aws/despliegue.md` §8)
+| Sitio web | <https://dhceilu1rskq3.cloudfront.net> |
+| API | <https://xhkf9qyfo7.execute-api.us-east-1.amazonaws.com> |
+| Repositorio | <https://github.com/Mista299/encuesta-productos> |
 | Documento de diseño | [`ARQUITECTURA.md`](ARQUITECTURA.md) |
 
 ---

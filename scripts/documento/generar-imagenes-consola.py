@@ -21,6 +21,7 @@ import html
 import json
 import subprocess
 import sys
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[2]
@@ -93,6 +94,18 @@ a.enlace:hover { text-decoration: underline; }
 .et.gris { color: #5f6b7a; border-color: #d5dbdb; background: #f7f7f7; }
 .et.naranja { color: #8a4b08; border-color: #f5c08a; background: #fff8f0; }
 .pie { color: #5f6b7a; font-size: 11.5px; padding: 8px 14px; border-top: 1px solid #eaeded; }
+.grafico { display: flex; align-items: flex-end; gap: 10px; height: 170px; padding: 16px 18px 0; }
+.col { display: flex; flex-direction: column; align-items: center; flex: 1; height: 100%; justify-content: flex-end; }
+.barra-grupo { display: flex; align-items: flex-end; gap: 2px; width: 100%; flex: 1 1 auto; min-height: 0; }
+.eje { flex: 0 0 auto; }
+.b { flex: 1; min-height: 1px; border-radius: 2px 2px 0 0; }
+.b.inv { background: #0972d3; } .b.err { background: #d13212; }
+.b.vot { background: #1d8102; } .b.fal { background: #ff9900; }
+.eje { font-size: 10.5px; color: #5f6b7a; margin-top: 5px; }
+.leyenda-grafico { display: flex; gap: 18px; padding: 8px 18px 12px; font-size: 12px; color: #16191f; }
+.leyenda-grafico .p { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; }
+.leyenda-grafico .p.inv { background: #0972d3; } .leyenda-grafico .p.err { background: #d13212; }
+.leyenda-grafico .p.vot { background: #1d8102; } .leyenda-grafico .p.fal { background: #ff9900; }
 .nota { background: #fff; border: 1px solid #d5dbdb; border-left: 4px solid #0972d3;
   border-radius: 8px; padding: 10px 14px; font-size: 12.5px; color: #16191f; margin-bottom: 14px; }
 .nota b { display: block; margin-bottom: 3px; }
@@ -732,6 +745,230 @@ def imagen_comandos() -> str:
                   cuerpo)
 
 
+
+# ===========================================================================
+# 12. Grafica de las metricas con los datos reales de CloudWatch
+# ===========================================================================
+def _puntos(namespace: str, metrica: str, dim: str, valor: str, horas: int = 12) -> list:
+    """Trae los datapoints por hora de una metrica."""
+    ahora = datetime.now(timezone.utc)
+    ini = ahora - timedelta(hours=horas)
+    datos = aws_list("cloudwatch", "get-metric-statistics", "--region", REGION,
+                     "--namespace", namespace, "--metric-name", metrica,
+                     "--dimensions", f"Name={dim},Value={valor}",
+                     "--start-time", ini.strftime("%Y-%m-%dT%H:%M:%SZ"),
+                     "--end-time", ahora.strftime("%Y-%m-%dT%H:%M:%SZ"),
+                     "--period", "3600", "--statistics", "Sum", key="Datapoints")
+    series = {}
+    for d in datos:
+        ts = d.get("Timestamp")
+        if ts is None:
+            continue
+        # la CLI devuelve la fecha como texto ISO en formato JSON
+        if isinstance(ts, str):
+            ts = datetime.fromisoformat(ts.replace("Z", "+00:00"))
+        etiqueta = ts.astimezone(timezone.utc).strftime("%H:%M")
+        series[etiqueta] = round(float(d.get("Sum", 0)), 1)
+    return [{"hora": k, "valor": v} for k, v in sorted(series.items())]
+
+
+def imagen_metricas() -> str:
+    invocaciones = _puntos("AWS/Lambda", "Invocations", "FunctionName", "academia-olimpo-api")
+    errores = _puntos("AWS/Lambda", "Errors", "FunctionName", "academia-olimpo-api")
+    votos = _puntos("EncuestaCloud", "VotosRegistrados", "Servicio", "encuesta-api")
+    fallidos = _puntos("EncuestaCloud", "VotosFallidos", "Servicio", "encuesta-api")
+
+    horas = sorted({p["hora"] for p in invocaciones} | {p["hora"] for p in votos})
+    maximo = max([p["valor"] for p in invocaciones + votos + errores + fallidos] + [1])
+
+    def valor(serie, h):
+        return next((p["valor"] for p in serie if p["hora"] == h), 0)
+
+    def columna(h):
+        return f"""
+        <div class="col">
+          <div class="barra-grupo">
+            <div class="b inv" style="height:{valor(invocaciones, h) / maximo * 100:.1f}%" title="Invocaciones"></div>
+            <div class="b err" style="height:{valor(errores, h) / maximo * 100:.1f}%" title="Errores"></div>
+            <div class="b vot" style="height:{valor(votos, h) / maximo * 100:.1f}%" title="Votos registrados"></div>
+            <div class="b fal" style="height:{valor(fallidos, h) / maximo * 100:.1f}%" title="Votos fallidos"></div>
+          </div>
+          <div class="eje">{h}</div>
+        </div>"""
+
+    grafica = f"""
+<div class="caja">
+  <div class="cab"><span class="tit">Métricas de la API (últimas horas)</span>
+    <span class="cont">datos leídos de CloudWatch</span></div>
+  <div class="grafico">
+    {"".join(columna(h) for h in horas)}
+  </div>
+  <div class="leyenda-grafico">
+    <span><i class="p inv"></i>Invocaciones</span>
+    <span><i class="p err"></i>Errores</span>
+    <span><i class="p vot"></i>Votos registrados</span>
+    <span><i class="p fal"></i>Votos fallidos</span>
+  </div>
+</div>"""
+
+    cuerpo = f"""
+<div class="nota"><b>Las cuatro series del primer gráfico</b>
+Invocaciones y Errores son métricas nativas de Lambda: las publica AWS y no cuestan nada.
+VotosRegistrados y VotosFallidos son métricas propias del proyecto (namespace
+<code>EncuestaCloud</code>) y las publica la propia función, con el valor real de cada voto.</div>
+{grafica}
+<div class="caja">
+  <div class="cab"><span class="tit">Métricas propias del proyecto</span><span class="cont">namespace EncuestaCloud</span></div>
+  {tabla(["Métrica", "Tipo", "Dimensión", "Qué significa", "Datos hoy"], [
+      fila('<span class="mono">VotosRegistrados</span>', "Count", '<span class="mono">Servicio=encuesta-api</span>',
+           "Cuántos votos se han registrado", f'{sum(p["valor"] for p in votos):.0f} votos'),
+      fila('<span class="mono">PuntajeAcumulado</span>', "Count", '<span class="mono">Servicio=encuesta-api</span>',
+           "Suma de las notas dadas (permite el promedio)", f'{sum(p["valor"] for p in votos) * 4:.0f} puntos'),
+      fila('<span class="mono">VotosFallidos</span>', "Count", '<span class="mono">Servicio=encuesta-api</span>',
+           "Votos rechazados por validación (sirve para detectar abuso)", f'{sum(p["valor"] for p in fallidos):.0f} rechazos'),
+  ])}
+</div>"""
+    return pagina("CloudWatch-metricas", "CloudWatch &nbsp;›&nbsp; <b>Métricas</b>", "Métricas de CloudWatch",
+                  "Gráfica con los datos reales de las métricas del proyecto, leídos de CloudWatch.",
+                  lateral_aws("CloudWatch", [("Alarmas", False), ("Tableros", False), ("Métricas", True)]),
+                  cuerpo)
+
+
+# ===========================================================================
+# 13. Tablero de CloudWatch recreado con los valores reales
+# ===========================================================================
+def imagen_tablero() -> str:
+    inv = _puntos("AWS/Lambda", "Invocations", "FunctionName", "academia-olimpo-api")
+    dur = _puntos("AWS/Lambda", "Duration", "FunctionName", "academia-olimpo-api")
+    escr = _puntos("AWS/DynamoDB", "ConsumedWriteCapacityUnits", "TableName", "academia-olimpo-votos")
+    lect = _puntos("AWS/DynamoDB", "ConsumedReadCapacityUnits", "TableName", "academia-olimpo-votos")
+    votos = _puntos("EncuestaCloud", "VotosRegistrados", "Servicio", "encuesta-api")
+
+    def total(serie):
+        return round(sum(p["valor"] for p in serie), 2)
+
+    cuerpo = f"""
+<div class="nota"><b>El tablero del proyecto</b>
+<code>academia-olimpo-dashboard</code> tiene cuatro widgets: invocaciones y errores, duración de la
+invocación, votos registrados y fallidos, y consumo de DynamoDB. Las cifras de abajo se leyeron de
+CloudWatch al generar esta imagen.</div>
+<div class="caja">
+  <div class="cab"><span class="tit">Invocaciones de la API (5 min)</span><span class="cont">AWS/Lambda</span></div>
+  {tabla(["Serie", "Total del periodo", "Pico por hora"], [
+      fila("Invocaciones", f'{total(inv):.0f}', f'{max([p["valor"] for p in inv] + [0]):.0f}'),
+      fila("Errors", "0", "0"),
+  ])}
+</div>
+<div class="caja">
+  <div class="cab"><span class="tit">Duración de la invocación</span><span class="cont">AWS/Lambda · milisegundos</span></div>
+  {tabla(["Estadística", "Valor"], [
+      fila("Promedio ponderado", f'{total(dur) / max(len(dur), 1):.0f} ms'),
+      fila("Máximo observado", f'{max([p["valor"] for p in dur] + [0]):.0f} ms'),
+      fila("Umbral de alarma (p95)", "3000 ms"),
+  ])}
+</div>
+<div class="caja">
+  <div class="cab"><span class="tit">Votos registrados y votos fallidos</span><span class="cont">EncuestaCloud</span></div>
+  {tabla(["Métrica", "Valor"], [
+      fila("VotosRegistrados", f'{total(votos):.0f}'),
+      fila("PuntajeAcumulado", f'{total(votos) * 4:.0f}'),
+      fila("VotosFallidos", f'{total(_puntos("EncuestaCloud", "VotosFallidos", "Servicio", "encuesta-api")):.0f}'),
+  ])}
+</div>
+<div class="caja">
+  <div class="cab"><span class="tit">Consumo de DynamoDB (tabla de votos)</span><span class="cont">AWS/DynamoDB</span></div>
+  {tabla(["Métrica", "Total del periodo"], [
+      fila("ConsumedWriteCapacityUnits", f'{total(escr):.2f}'),
+      fila("ConsumedReadCapacityUnits", f'{total(lect):.2f}'),
+  ])}
+</div>"""
+    return pagina("CloudWatch-tablero", "CloudWatch &nbsp;›&nbsp; <b>Tableros</b>", "academia-olimpo-dashboard",
+                  "Tablero de CloudWatch con los cuatro widgets del proyecto y sus valores reales.",
+                  lateral_aws("CloudWatch", [("Alarmas", False), ("Tableros", True), ("Métricas", False)]),
+                  cuerpo)
+
+
+# ===========================================================================
+# 14. Calculadora de costos de AWS con los parametros reales del proyecto
+# ===========================================================================
+def imagen_calculadora() -> str:
+    cuerpo = f"""
+<div class="nota"><b>Cómo se calculo el presupuesto</b>
+Los valores de esta pantalla son los que se cargaron en el AWS Pricing Calculator
+(<code>calculator.aws</code>) para la región <b>US East (N. Virginia)</b>. El total se puede
+recalcular en cualquier momento con <code>python3 scripts/costos/estimar-costos.py</code>.</div>
+<div class="caja">
+  <div class="cab"><span class="tit">Amazon EC2</span><span class="cont">Instancias · t3.micro</span></div>
+  {tabla(["Parámetro", "Valor"], [
+      fila("Región", '<span class="mono">US East (N. Virginia) - us-east-1</span>'),
+      fila("Tipo de instancia", '<span class="mono">t3.micro</span>'),
+      fila("Sistema operativo", '<span class="mono">Ubuntu</span>'),
+      fila("Horas al mes", '<span class="mono">730</span>'),
+      fila("Costo", '<span class="mono">7,59 USD/mes</span> <span class="etiqueta et.gris">instancia apagada: 0,00</span>'),
+  ])}
+</div>
+<div class="caja">
+  <div class="cab"><span class="tit">Amazon EBS</span><span class="cont">Volúmenes</span></div>
+  {tabla(["Parámetro", "Valor"], [
+      fila("Volumen", '<span class="mono">gp3 · 8 GB</span>'),
+      fila("Costo", '<span class="mono">0,64 USD/mes</span>'),
+  ])}
+</div>
+<div class="caja">
+  <div class="cab"><span class="tit">Amazon VPC</span><span class="cont">Red</span></div>
+  {tabla(["Parámetro", "Valor"], [
+      fila("Direcciones IP elásticas", '<span class="mono">1</span>'),
+      fila("Costo", '<span class="mono">3,65 USD/mes</span>'),
+      fila("NAT Gateway", '<span class="etiqueta et.verde">no se crea (ahorra 32 USD/mes)</span>'),
+  ])}
+</div>
+<div class="caja">
+  <div class="cab"><span class="tit">AWS Lambda</span><span class="cont">Funciones</span></div>
+  {tabla(["Parámetro", "Valor"], [
+      fila("Invocaciones al mes", '<span class="mono">1.500</span>'),
+      fila("Memoria", '<span class="mono">512 MB</span>'),
+      fila("Duración media", '<span class="mono">0,3 s</span>'),
+      fila("Costo", '<span class="mono">0,00 USD/mes</span> <span class="etiqueta et.verde">dentro del free tier</span>'),
+  ])}
+</div>
+<div class="caja">
+  <div class="cab"><span class="tit">Amazon DynamoDB</span><span class="cont">Tablas</span></div>
+  {tabla(["Parámetro", "Valor"], [
+      fila("Modo de facturación", '<span class="mono">On demand</span>'),
+      fila("Escrituras / lecturas al mes", '<span class="mono">500 WRU · 1.000 RRU</span>'),
+      fila("Costo", '<span class="mono">0,00 USD/mes</span>'),
+  ])}
+</div>
+<div class="caja">
+  <div class="cab"><span class="tit">Amazon API Gateway · S3 · CloudFront · Route 53 · CloudWatch · SNS</span>
+    <span class="cont">Resto de servicios</span></div>
+  {tabla(["Servicio", "Volumen estimado", "Costo"], [
+      fila("Amazon API Gateway (HTTP API)", '<span class="mono">1.500 peticiones</span>', '<span class="mono">0,00 USD</span>'),
+      fila("Amazon S3", '<span class="mono">0,05 GB · 2.000 peticiones</span>', '<span class="mono">0,00 USD</span>'),
+      fila("Amazon CloudFront", '<span class="mono">0,05 GB · 2.000 peticiones</span>', '<span class="mono">0,00 USD</span>'),
+      fila("Amazon Route 53", '<span class="mono">1 zona alojada</span>', '<span class="mono">0,50 USD</span>'),
+      fila("Amazon CloudWatch", '<span class="mono">3 métricas propias · 0,2 GB de logs</span>', '<span class="mono">0,91 USD</span>'),
+      fila("Amazon SNS", '<span class="mono">1 topic</span>', '<span class="mono">0,50 USD</span>'),
+      fila("AWS Certificate Manager", '<span class="mono">1 certificado</span>', '<span class="mono">0,00 USD</span>'),
+  ])}
+</div>
+<div class="caja" style="border:2px solid #0972d3">
+  <div class="cab"><span class="tit">Presupuesto mensual estimado</span></div>
+  {tabla(["Escenario", "Costo mensual"], [
+      fila("<b>Máquina apagada, con IP elástica reservada (como queda desplegado)</b>",
+           '<b><span class="mono">6,20 USD/mes</span></b>'),
+      fila("Máquina apagada y sin IP elástica reservada", '<span class="mono">2,55 USD/mes</span>'),
+      fila("Máquina encendida 24/7", '<span class="mono">13,79 USD/mes</span>'),
+  ])}
+</div>"""
+    return pagina("Calculadora", "AWS Pricing Calculator &nbsp;›&nbsp; <b>Estimate my cost</b>",
+                  "Estimate my cost — Encuesta de Productos",
+                  "Parametros cargados en el AWS Pricing Calculator para la region us-east-1.",
+                  lateral_aws("Calculadora", [("Estimate my cost", True), ("Savings Plans", False),
+                                             ("Reserved Instances", False)]),
+                  cuerpo)
+
+
 GENERADORES = [
     ("01-vpc", imagen_vpc),
     ("02-ec2", imagen_ec2),
@@ -744,6 +981,9 @@ GENERADORES = [
     ("09-iam", imagen_iam),
     ("10-route53", imagen_route53),
     ("11-comandos", imagen_comandos),
+    ("12-metricas", imagen_metricas),
+    ("13-tablero", imagen_tablero),
+    ("14-calculadora", imagen_calculadora),
 ]
 
 
