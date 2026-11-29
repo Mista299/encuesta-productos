@@ -220,6 +220,23 @@ correo:
 invocaciones y errores, duración de la invocación, votos registrados y
 fallidos, y consumo de DynamoDB.
 
+**Para que las alarmas lleguen al correo.** Las cinco alarmas escriben en un
+topic de SNS (`academia-olimpo-alarmas`). Con el topic creado pero sin
+suscriptores, el estado de la alarma cambia y se ve en la consola, pero
+nadie se entera: es un buzón sin destinatario. La suscripción se hace una
+sola vez y se confirma desde el correo:
+
+```bash
+aws sns subscribe --region us-east-1 \
+    --topic-arn arn:aws:sns:us-east-1:914800441079:academia-olimpo-alarmas \
+    --protocol email --notification-endpoint CORREO@ejemplo.com
+```
+
+Amazon manda un correo de confirmación que hay que abrir y pulsar *Confirmar*.
+Hasta que eso pase, la suscripción queda en `PendingConfirmation` y no llega
+ninguna notificación. Con la suscripción activa, cada vez que una alarma pasa
+a estado `ALARM` llega el aviso al correo.
+
 **El permiso que cierra el circuito.** La Lambda necesita permiso para
 publicar métricas, y está acotado a su propio namespace en vez de a `*`:
 
