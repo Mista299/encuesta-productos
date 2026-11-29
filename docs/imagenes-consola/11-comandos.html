@@ -1,0 +1,126 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><style>
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: #f2f3f3; color: #16191f;
+  font-family: "Amazon Ember", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 13px; line-height: 1.45; -webkit-font-smoothing: antialiased;
+}
+.barra {
+  height: 40px; background: #232f3e; display: flex; align-items: center;
+  padding: 0 14px; gap: 14px; color: #fff;
+}
+.barra .aws { font-weight: 700; font-size: 19px; letter-spacing: .4px; color: #ff9900; }
+.barra .aws span { color: #fff; }
+.barra .servicios { font-size: 13px; color: #d5dbdb; display: flex; gap: 6px; align-items: center; }
+.barra .buscador {
+  flex: 1; max-width: 620px; background: #fff; color: #5f6b7a;
+  border-radius: 4px; padding: 5px 10px; font-size: 12px;
+}
+.barra .der { margin-left: auto; display: flex; align-items: center; gap: 16px; font-size: 12px; color: #d5dbdb; }
+.barra .der .region { font-weight: 700; color: #fff; }
+.migas { padding: 10px 20px 0; font-size: 12px; color: #5f6b7a; }
+.migas b { color: #16191f; font-weight: 700; }
+.cuerpo { display: flex; align-items: flex-start; padding: 6px 20px 20px; gap: 16px; }
+.lateral {
+  width: 208px; flex: 0 0 208px; background: #fff; border: 1px solid #d5dbdb;
+  border-radius: 8px; padding: 10px 0; font-size: 12.5px;
+}
+.lateral .grupo { padding: 8px 14px 4px; font-weight: 700; color: #5f6b7a; font-size: 11px;
+  text-transform: uppercase; letter-spacing: .5px; }
+.lateral a { display: block; padding: 5px 14px; color: #545b64; text-decoration: none; }
+.lateral a.activo { color: #0972d3; font-weight: 700; border-left: 3px solid #0972d3; padding-left: 11px; }
+.principal { flex: 1; min-width: 0; }
+h1 { font-size: 20px; margin: 4px 0 4px; font-weight: 700; }
+.desc { color: #5f6b7a; margin: 0 0 12px; max-width: 1000px; }
+.barra-botones { display: flex; gap: 8px; margin-bottom: 12px; }
+.btn { border: 1px solid #879596; background: #fff; border-radius: 2px; padding: 5px 13px;
+  font-size: 12.5px; color: #16191f; font-weight: 700; }
+.btn.primario { background: #0972d3; border-color: #0972d3; color: #fff; }
+.caja { background: #fff; border: 1px solid #d5dbdb; border-radius: 8px; margin-bottom: 14px; }
+.caja .cab { padding: 10px 14px; border-bottom: 1px solid #d5dbdb; display: flex;
+  align-items: center; gap: 10px; }
+.caja .cab .tit { font-weight: 700; font-size: 13.5px; }
+.caja .cab .cont { color: #5f6b7a; font-size: 12px; }
+.filtro { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+.filtro .campo { border: 1px solid #879596; border-radius: 2px; padding: 4px 9px; color: #808a92;
+  font-size: 12px; min-width: 250px; }
+table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+th { background: #fafafa; text-align: left; padding: 8px 14px; color: #5f6b7a;
+  font-weight: 700; font-size: 11.5px; text-transform: uppercase; letter-spacing: .4px;
+  border-bottom: 1px solid #d5dbdb; white-space: nowrap; }
+td { padding: 8px 14px; border-bottom: 1px solid #eaeded; vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+td.mono, .mono { font-family: "Amazon Ember Mono", Menlo, Consolas, monospace; font-size: 12px; }
+a.enlace { color: #0972d3; text-decoration: none; }
+a.enlace:hover { text-decoration: underline; }
+.etiqueta { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 11px;
+  font-weight: 700; border: 1px solid; }
+.et.verde { color: #037f0c; border-color: #a6d9a8; background: #f2fcf3; }
+.et.azul { color: #0972d3; border-color: #a4c8f5; background: #f2f8ff; }
+.et.rojo { color: #b3261e; border-color: #eaa6a3; background: #fff6f5; }
+.et.gris { color: #5f6b7a; border-color: #d5dbdb; background: #f7f7f7; }
+.et.naranja { color: #8a4b08; border-color: #f5c08a; background: #fff8f0; }
+.pie { color: #5f6b7a; font-size: 11.5px; padding: 8px 14px; border-top: 1px solid #eaeded; }
+.nota { background: #fff; border: 1px solid #d5dbdb; border-left: 4px solid #0972d3;
+  border-radius: 8px; padding: 10px 14px; font-size: 12.5px; color: #16191f; margin-bottom: 14px; }
+.nota b { display: block; margin-bottom: 3px; }
+code { font-family: "Amazon Ember Mono", Menlo, Consolas, monospace; font-size: 12px;
+  background: #f4f4f4; padding: 1px 5px; border-radius: 3px; }
+</style></head>
+<body>
+<div class="barra">
+  <div class="aws">aws <span>Services</span></div>
+  <div class="servicios">☰ &nbsp; Todos los servicios</div>
+  <div class="buscador">Buscar en AWS (⌘K)</div>
+  <div class="der"><span class="region">N. Virginia ▾</span><span>?</span><span>🔔</span><span>▾</span></div>
+</div>
+<div class="migas">Consola de AWS &nbsp;›&nbsp; <b>CLI</b></div>
+<div class="cuerpo">
+  <div class="lateral"><div class="grupo">Herramientas</div><a class="activo">Consola de AWS CLI</a><a class="">CloudShell</a><a class="">CloudFormation</a></div>
+  <div class="principal">
+    <h1>Comandos de la AWS CLI</h1>
+    <p class="desc">Todo el despliegue se hizo con la AWS CLI. Estos son los comandos que se ejecutaron, en el orden en que los ejecutan los scripts.</p>
+    
+<div class="caja">
+  <div class="cab"><span class="tit">01-vpc.sh</span>
+    <span class="cont">12 comandos</span></div>
+  <table><tbody><tr><td class="mono" style="width:34px;color:#808a92;text-align:right">1</td><td class="mono">aws ec2 modify-vpc-attribute --region &quot;$REGION&quot; --vpc-id &quot;$VPC_ID&quot; --enable-dns-hostnames &gt;/dev/null 2&gt;&amp;1 || true</td></tr><tr><td class="mono" style="width:34px;color:#808a92;text-align:right">2</td><td class="mono">aws ec2 modify-vpc-attribute --region &quot;$REGION&quot; --vpc-id &quot;$VPC_ID&quot; --enable-dns-support &gt;/dev/null 2&gt;&amp;1 || true</td></tr><tr><td class="mono" style="width:34px;color:#808a92;text-align:right">3</td><td class="mono">aws ec2 attach-internet-gateway --region &quot;$REGION&quot; --internet-gateway-id &quot;$IGW_ID&quot; --vpc-id &quot;$VPC_ID&quot;</td></tr><tr><td class="mono" style="width:34px;color:#808a92;text-align:right">4</td><td class="mono">aws ec2 modify-subnet-attribute --region &quot;$REGION&quot; --subnet-id &quot;$SUBNET_PUB_ID&quot; \</td></tr><tr><td class="mono" style="width:34px;color:#808a92;text-align:right">5</td><td class="mono">aws ec2 create-route --region &quot;$REGION&quot; --route-table-id &quot;$RT_PUB_ID&quot; \</td></tr><tr><td class="mono" style="width:34px;color:#808a92;text-align:right">6</td><td class="mono">aws ec2 disassociate-route-table --region &quot;$REGION&quot; --association-id \</td></tr><tr><td class="mono" style="width:34px;color:#808a92;text-align:right">7</td><td class="mono">aws ec2 associate-route-table --region &quot;$REGION&quot; --route-table-id &quot;$rtid&quot; --subnet-id &quot;$sid&quot; &gt;/dev/null 2&gt;&amp;1 \</td></tr><tr><td class="mono" style="width:34px;color:#808a92;text-align:right">8</td><td class="mono">aws ec2 authorize-security-group-ingress --region &quot;$REGION&quot; --group-id &quot;$SG_BOT_ID&quot; \</td></tr><tr><td class="mono" style="width:34px;color:#808a92;text-align:right">9</td><td class="mono">aws ec2 authorize-security-group-egress --region &quot;$REGION&quot; --group-id &quot;$SG_BOT_ID&quot; \</td></tr><tr><td class="mono" style="width:34px;color:#808a92;text-align:right">10</td><td class="mono">aws ec2 authorize-security-group-egress --region &quot;$REGION&quot; --group-id &quot;$SG_LAMBDA_ID&quot; \</td></tr><tr><td class="mono" style="width:34px;color:#808a92;text-align:right">11</td><td class="mono">aws ec2 describe-subnets --region &quot;$REGION&quot; \</td></tr><tr><td class="mono" style="width:34px;color:#808a92;text-align:right">12</td><td class="mono">aws ec2 describe-security-groups --region &quot;$REGION&quot; \</td></tr></tbody></table></div>
+<div class="caja">
+  <div class="cab"><span class="tit">02-iam.sh</span>
+    <span class="cont">11 comandos</span></div>
+  <table><tbody><tr><td class="mono" style="width:34px;color:#808a92;text-align:right">1</td><td class="mono">aws iam create-role --role-name &quot;$ROLE_API_NAME&quot; \</td></tr><tr><td class="mono" style="width:34px;color:#808a92;text-align:right">2</td><td class="mono">aws iam put-role-policy --role-name &quot;$ROLE_API_NAME&quot; --policy-name &quot;AccesoApiEncuesta&quot; --policy-document file:///tmp/opencode/policy_api.json</td></tr><tr><td class="mono" style="width:34px;color:#808a92;text-align:right">3</td><td class="mono">aws iam create-role --role-name &quot;$ROLE_CATALOGO_NAME&quot; \</td></tr><tr><td class="mono" style="width:34px;color:#808a92;text-align:right">4</td><td class="mono">aws iam put-role-policy --role-name &quot;$ROLE_CATALOGO_NAME&quot; --policy-name &quot;AccesoCatalogo&quot; --policy-document file:///tmp/opencode/policy_catalogo.json</td></tr><tr><td class="mono" style="width:34px;color:#808a92;text-align:right">5</td><td class="mono">aws iam create-role --role-name &quot;$ROLE_EC2_NAME&quot; \</td></tr><tr><td class="mono" style="width:34px;color:#808a92;text-align:right">6</td><td class="mono">aws iam put-role-policy --role-name &quot;$ROLE_EC2_NAME&quot; --policy-name &quot;AccesoMinimoEC2&quot; --policy-document file:///tmp/opencode/policy_ec2.json</td></tr><tr><td class="mono" style="width:34px;color:#808a92;text-align:right">7</td><td class="mono">aws iam create-role --role-name &quot;$ROLE_OAC_NAME&quot; \</td></tr><tr><td class="mono" style="width:34px;color:#808a92;text-align:right">8</td><td class="mono">aws iam put-role-policy --role-name &quot;$ROLE_OAC_NAME&quot; --policy-name &quot;AccesoFrontendCloudFront&quot; --policy-document file:///tmp/opencode/policy_oac.json</td></tr><tr><td class="mono" style="width:34px;color:#808a92;text-align:right">9</td><td class="mono">aws iam create-instance-profile --instance-profile-name &quot;${ROLE_EC2_NAME}&quot; &gt;/dev/null</td></tr><tr><td class="mono" style="width:34px;color:#808a92;text-align:right">10</td><td class="mono">aws iam add-role-to-instance-profile --instance-profile-name &quot;${ROLE_EC2_NAME}&quot; --role-name &quot;$ROLE_EC2_NAME&quot; &gt;/dev/null</td></tr><tr><td class="mono" style="width:34px;color:#808a92;text-align:right">11</td><td class="mono">aws iam list-roles --query &quot;Roles[?starts_with(RoleName, &#x27;${PROJECT}&#x27;)].{Nombre:RoleName,Arn:Arn}&quot; --output table</td></tr></tbody></table></div>
+<div class="caja">
+  <div class="cab"><span class="tit">03-almacenamiento.sh</span>
+    <span class="cont">11 comandos</span></div>
+  <table><tbody><tr><td class="mono" style="width:34px;color:#808a92;text-align:right">1</td><td class="mono">aws s3api create-bucket --region &quot;$REGION&quot; --bucket &quot;$BUCKET_NAME&quot; &gt;/dev/null</td></tr><tr><td class="mono" style="width:34px;color:#808a92;text-align:right">2</td><td class="mono">aws s3api create-bucket --region &quot;$REGION&quot; --bucket &quot;$BUCKET_NAME&quot; \</td></tr><tr><td class="mono" style="width:34px;color:#808a92;text-align:right">3</td><td class="mono">aws s3api put-public-access-block --bucket &quot;$BUCKET_NAME&quot; \</td></tr><tr><td class="mono" style="width:34px;color:#808a92;text-align:right">4</td><td class="mono">aws s3api put-bucket-versioning --bucket &quot;$BUCKET_NAME&quot; \</td></tr><tr><td class="mono" style="width:34px;color:#808a92;text-align:right">5</td><td class="mono">aws s3api put-bucket-encryption --bucket &quot;$BUCKET_NAME&quot; \</td></tr><tr><td class="mono" style="width:34px;color:#808a92;text-align:right">6</td><td class="mono">aws s3api put-bucket-cors --bucket &quot;$BUCKET_NAME&quot; --cors-configuration &#x27;{</td></tr><tr><td class="mono" style="width:34px;color:#808a92;text-align:right">7</td><td class="mono">aws dynamodb create-table --region &quot;$REGION&quot; --table-name &quot;$nombre&quot; \</td></tr><tr><td class="mono" style="width:34px;color:#808a92;text-align:right">8</td><td class="mono">aws dynamodb wait table-exists --region &quot;$REGION&quot; --table-name &quot;$nombre&quot;</td></tr><tr><td class="mono" style="width:34px;color:#808a92;text-align:right">9</td><td class="mono">aws dynamodb list-tables --region &quot;$REGION&quot; --query &quot;TableNames[?starts_with(@, &#x27;${PROJECT}&#x27;)]&quot; --output table</td></tr><tr><td class="mono" style="width:34px;color:#808a92;text-align:right">10</td><td class="mono">aws s3api get-bucket-versioning --bucket &quot;$BUCKET_NAME&quot; --query &#x27;Status&#x27; --output text</td></tr><tr><td class="mono" style="width:34px;color:#808a92;text-align:right">11</td><td class="mono">aws s3api get-public-access-block --bucket &quot;$BUCKET_NAME&quot; --query \</td></tr></tbody></table></div>
+<div class="caja">
+  <div class="cab"><span class="tit">04-lambda.sh</span>
+    <span class="cont">13 comandos</span></div>
+  <table><tbody><tr><td class="mono" style="width:34px;color:#808a92;text-align:right">1</td><td class="mono">aws logs create-log-group --region &quot;$REGION&quot; --log-group-name &quot;$grupo&quot; &gt;/dev/null</td></tr><tr><td class="mono" style="width:34px;color:#808a92;text-align:right">2</td><td class="mono">aws logs put-retention-policy --region &quot;$REGION&quot; --log-group-name &quot;$grupo&quot; \</td></tr><tr><td class="mono" style="width:34px;color:#808a92;text-align:right">3</td><td class="mono">aws lambda update-function-code --region &quot;$REGION&quot; --function-name &quot;$LAMBDA_API_NAME&quot; \</td></tr><tr><td class="mono" style="width:34px;color:#808a92;text-align:right">4</td><td class="mono">aws lambda update-function-configuration --region &quot;$REGION&quot; --function-name &quot;$LAMBDA_API_NAME&quot; \</td></tr><tr><td class="mono" style="width:34px;color:#808a92;text-align:right">5</td><td class="mono">aws lambda create-function --region &quot;$REGION&quot; --function-name &quot;$LAMBDA_API_NAME&quot; \</td></tr><tr><td class="mono" style="width:34px;color:#808a92;text-align:right">6</td><td class="mono">aws lambda wait function-updated --region &quot;$REGION&quot; --function-name &quot;$LAMBDA_API_NAME&quot; || true</td></tr><tr><td class="mono" style="width:34px;color:#808a92;text-align:right">7</td><td class="mono">aws lambda update-function-code --region &quot;$REGION&quot; --function-name &quot;$LAMBDA_CATALOGO_NAME&quot; \</td></tr><tr><td class="mono" style="width:34px;color:#808a92;text-align:right">8</td><td class="mono">aws lambda update-function-configuration --region &quot;$REGION&quot; --function-name &quot;$LAMBDA_CATALOGO_NAME&quot; \</td></tr><tr><td class="mono" style="width:34px;color:#808a92;text-align:right">9</td><td class="mono">aws lambda create-function --region &quot;$REGION&quot; --function-name &quot;$LAMBDA_CATALOGO_NAME&quot; \</td></tr><tr><td class="mono" style="width:34px;color:#808a92;text-align:right">10</td><td class="mono">aws lambda wait function-updated --region &quot;$REGION&quot; --function-name &quot;$LAMBDA_CATALOGO_NAME&quot; || true</td></tr><tr><td class="mono" style="width:34px;color:#808a92;text-align:right">11</td><td class="mono">aws lambda add-permission --region &quot;$REGION&quot; --function-name &quot;$LAMBDA_CATALOGO_NAME&quot; \</td></tr><tr><td class="mono" style="width:34px;color:#808a92;text-align:right">12</td><td class="mono">aws s3api put-bucket-notification-configuration --bucket &quot;$BUCKET_NAME&quot; --notification-configuration &quot;{</td></tr><tr><td class="mono" style="width:34px;color:#808a92;text-align:right">13</td><td class="mono">aws lambda list-functions --region &quot;$REGION&quot; \</td></tr></tbody></table></div>
+<div class="caja">
+  <div class="cab"><span class="tit">05-api-gateway.sh</span>
+    <span class="cont">5 comandos</span></div>
+  <table><tbody><tr><td class="mono" style="width:34px;color:#808a92;text-align:right">1</td><td class="mono">aws apigatewayv2 update-api --region &quot;$REGION&quot; --api-id &quot;$API_ID&quot; \</td></tr><tr><td class="mono" style="width:34px;color:#808a92;text-align:right">2</td><td class="mono">aws apigatewayv2 create-stage --region &quot;$REGION&quot; --api-id &quot;$API_ID&quot; \</td></tr><tr><td class="mono" style="width:34px;color:#808a92;text-align:right">3</td><td class="mono">aws lambda add-permission --region &quot;$REGION&quot; --function-name &quot;$LAMBDA_API_NAME&quot; \</td></tr><tr><td class="mono" style="width:34px;color:#808a92;text-align:right">4</td><td class="mono">aws apigatewayv2 create-route --region &quot;$REGION&quot; --api-id &quot;$API_ID&quot; \</td></tr><tr><td class="mono" style="width:34px;color:#808a92;text-align:right">5</td><td class="mono">aws apigatewayv2 get-routes --region &quot;$REGION&quot; --api-id &quot;$API_ID&quot; \</td></tr></tbody></table></div>
+<div class="caja">
+  <div class="cab"><span class="tit">06-edge.sh</span>
+    <span class="cont">9 comandos</span></div>
+  <table><tbody><tr><td class="mono" style="width:34px;color:#808a92;text-align:right">1</td><td class="mono">aws s3api put-bucket-policy --bucket &quot;$BUCKET_NAME&quot; --policy file:///tmp/opencode/bucket_policy.json &gt;/dev/null</td></tr><tr><td class="mono" style="width:34px;color:#808a92;text-align:right">2</td><td class="mono">aws route53 change-resource-record-sets --hosted-zone-id &quot;$ZONE_ID&quot; --change-batch &quot;{</td></tr><tr><td class="mono" style="width:34px;color:#808a92;text-align:right">3</td><td class="mono">aws cloudfront create-function --name &quot;$FUN_NAME&quot; \</td></tr><tr><td class="mono" style="width:34px;color:#808a92;text-align:right">4</td><td class="mono">aws cloudfront publish-function --name &quot;$FUN_NAME&quot; --if-match &quot;$FUN_ETAG&quot; &gt;/dev/null</td></tr><tr><td class="mono" style="width:34px;color:#808a92;text-align:right">5</td><td class="mono">aws cloudfront update-distribution --id &quot;$DIST_ID&quot; --if-match &quot;$ETAG&quot; \</td></tr><tr><td class="mono" style="width:34px;color:#808a92;text-align:right">6</td><td class="mono">aws cloudfront update-distribution --id &quot;$DIST_ID&quot; \</td></tr><tr><td class="mono" style="width:34px;color:#808a92;text-align:right">7</td><td class="mono">aws route53 change-resource-record-sets --hosted-zone-id &quot;$ZONE_ID&quot; --change-batch &quot;{</td></tr><tr><td class="mono" style="width:34px;color:#808a92;text-align:right">8</td><td class="mono">aws cloudfront get-distribution --id &quot;$DIST_ID&quot; --query &#x27;Distribution.{Id:Id,Estado:Status,Dominio:DomainName,Alias:Aliases.Items,IPv6:DistributionCon</td></tr><tr><td class="mono" style="width:34px;color:#808a92;text-align:right">9</td><td class="mono">aws route53 list-resource-record-sets --hosted-zone-id &quot;$ZONE_ID&quot; \</td></tr></tbody></table></div>
+<div class="caja">
+  <div class="cab"><span class="tit">07-monitoreo.sh</span>
+    <span class="cont">8 comandos</span></div>
+  <table><tbody><tr><td class="mono" style="width:34px;color:#808a92;text-align:right">1</td><td class="mono">aws cloudwatch put-metric-alarm --region &quot;$REGION&quot; \</td></tr><tr><td class="mono" style="width:34px;color:#808a92;text-align:right">2</td><td class="mono">aws cloudwatch put-metric-alarm --region &quot;$REGION&quot; \</td></tr><tr><td class="mono" style="width:34px;color:#808a92;text-align:right">3</td><td class="mono">aws cloudwatch put-metric-alarm --region &quot;$REGION&quot; \</td></tr><tr><td class="mono" style="width:34px;color:#808a92;text-align:right">4</td><td class="mono">aws cloudwatch put-metric-alarm --region &quot;$REGION&quot; \</td></tr><tr><td class="mono" style="width:34px;color:#808a92;text-align:right">5</td><td class="mono">aws cloudwatch put-dashboard --region &quot;$REGION&quot; --dashboard-name &quot;$DASHBOARD_NAME&quot; \</td></tr><tr><td class="mono" style="width:34px;color:#808a92;text-align:right">6</td><td class="mono">aws cloudwatch describe-alarms --region &quot;$REGION&quot; \</td></tr><tr><td class="mono" style="width:34px;color:#808a92;text-align:right">7</td><td class="mono">aws cloudwatch list-dashboards --region &quot;$REGION&quot; --query &quot;DashboardEntries[?DashboardName==&#x27;${DASHBOARD_NAME}&#x27;].{Tablero:DashboardName}&quot; --output tab</td></tr><tr><td class="mono" style="width:34px;color:#808a92;text-align:right">8</td><td class="mono">aws cloudwatch put-metric-data --region &quot;$REGION&quot; --namespace &quot;$CW_NAMESPACE&quot; \</td></tr></tbody></table></div>
+<div class="caja">
+  <div class="cab"><span class="tit">08-ec2.sh</span>
+    <span class="cont">6 comandos</span></div>
+  <table><tbody><tr><td class="mono" style="width:34px;color:#808a92;text-align:right">1</td><td class="mono">aws ec2 create-key-pair --region &quot;$REGION&quot; --key-name &quot;$KEY_PAIR_NAME&quot; \</td></tr><tr><td class="mono" style="width:34px;color:#808a92;text-align:right">2</td><td class="mono">aws cloudwatch put-metric-data --namespace EncuestaCloud \</td></tr><tr><td class="mono" style="width:34px;color:#808a92;text-align:right">3</td><td class="mono">aws ec2 associate-address --region &quot;$REGION&quot; --instance-id &quot;$INST_ID&quot; --allocation-id &quot;$ALLOC&quot; &gt;/dev/null</td></tr><tr><td class="mono" style="width:34px;color:#808a92;text-align:right">4</td><td class="mono">aws ec2 stop-instances --region &quot;$REGION&quot; --instance-ids &quot;$INST_ID&quot; &gt;/dev/null</td></tr><tr><td class="mono" style="width:34px;color:#808a92;text-align:right">5</td><td class="mono">aws ec2 wait instance-stopped --region &quot;$REGION&quot; --instance-ids &quot;$INST_ID&quot;</td></tr><tr><td class="mono" style="width:34px;color:#808a92;text-align:right">6</td><td class="mono">aws ec2 describe-instances --region &quot;$REGION&quot; --instance-ids &quot;$INST_ID&quot; \</td></tr></tbody></table></div>
+<div class="caja">
+  <div class="cab"><span class="tit">09-frontend.sh</span>
+    <span class="cont">3 comandos</span></div>
+  <table><tbody><tr><td class="mono" style="width:34px;color:#808a92;text-align:right">1</td><td class="mono">aws s3 sync &quot;$FRONTEND&quot; &quot;s3://${BUCKET_NAME}/&quot; --delete \</td></tr><tr><td class="mono" style="width:34px;color:#808a92;text-align:right">2</td><td class="mono">aws s3 cp &quot;${FRONTEND}/index.html&quot; &quot;s3://${BUCKET_NAME}/index.html&quot; \</td></tr><tr><td class="mono" style="width:34px;color:#808a92;text-align:right">3</td><td class="mono">aws s3 ls &quot;s3://${BUCKET_NAME}/&quot; --recursive --human-readable</td></tr></tbody></table></div>
+<div class="caja">
+  <div class="cab"><span class="tit">common.sh</span>
+    <span class="cont">1 comandos</span></div>
+  <table><tbody><tr><td class="mono" style="width:34px;color:#808a92;text-align:right">1</td><td class="mono">aws ec2 create-tags --region &quot;$REGION&quot; --resources &quot;$1&quot; \</td></tr></tbody></table></div>
+  </div>
+</div>
+</body></html>

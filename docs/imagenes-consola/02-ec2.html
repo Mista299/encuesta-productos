@@ -1,0 +1,100 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><style>
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: #f2f3f3; color: #16191f;
+  font-family: "Amazon Ember", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 13px; line-height: 1.45; -webkit-font-smoothing: antialiased;
+}
+.barra {
+  height: 40px; background: #232f3e; display: flex; align-items: center;
+  padding: 0 14px; gap: 14px; color: #fff;
+}
+.barra .aws { font-weight: 700; font-size: 19px; letter-spacing: .4px; color: #ff9900; }
+.barra .aws span { color: #fff; }
+.barra .servicios { font-size: 13px; color: #d5dbdb; display: flex; gap: 6px; align-items: center; }
+.barra .buscador {
+  flex: 1; max-width: 620px; background: #fff; color: #5f6b7a;
+  border-radius: 4px; padding: 5px 10px; font-size: 12px;
+}
+.barra .der { margin-left: auto; display: flex; align-items: center; gap: 16px; font-size: 12px; color: #d5dbdb; }
+.barra .der .region { font-weight: 700; color: #fff; }
+.migas { padding: 10px 20px 0; font-size: 12px; color: #5f6b7a; }
+.migas b { color: #16191f; font-weight: 700; }
+.cuerpo { display: flex; align-items: flex-start; padding: 6px 20px 20px; gap: 16px; }
+.lateral {
+  width: 208px; flex: 0 0 208px; background: #fff; border: 1px solid #d5dbdb;
+  border-radius: 8px; padding: 10px 0; font-size: 12.5px;
+}
+.lateral .grupo { padding: 8px 14px 4px; font-weight: 700; color: #5f6b7a; font-size: 11px;
+  text-transform: uppercase; letter-spacing: .5px; }
+.lateral a { display: block; padding: 5px 14px; color: #545b64; text-decoration: none; }
+.lateral a.activo { color: #0972d3; font-weight: 700; border-left: 3px solid #0972d3; padding-left: 11px; }
+.principal { flex: 1; min-width: 0; }
+h1 { font-size: 20px; margin: 4px 0 4px; font-weight: 700; }
+.desc { color: #5f6b7a; margin: 0 0 12px; max-width: 1000px; }
+.barra-botones { display: flex; gap: 8px; margin-bottom: 12px; }
+.btn { border: 1px solid #879596; background: #fff; border-radius: 2px; padding: 5px 13px;
+  font-size: 12.5px; color: #16191f; font-weight: 700; }
+.btn.primario { background: #0972d3; border-color: #0972d3; color: #fff; }
+.caja { background: #fff; border: 1px solid #d5dbdb; border-radius: 8px; margin-bottom: 14px; }
+.caja .cab { padding: 10px 14px; border-bottom: 1px solid #d5dbdb; display: flex;
+  align-items: center; gap: 10px; }
+.caja .cab .tit { font-weight: 700; font-size: 13.5px; }
+.caja .cab .cont { color: #5f6b7a; font-size: 12px; }
+.filtro { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+.filtro .campo { border: 1px solid #879596; border-radius: 2px; padding: 4px 9px; color: #808a92;
+  font-size: 12px; min-width: 250px; }
+table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+th { background: #fafafa; text-align: left; padding: 8px 14px; color: #5f6b7a;
+  font-weight: 700; font-size: 11.5px; text-transform: uppercase; letter-spacing: .4px;
+  border-bottom: 1px solid #d5dbdb; white-space: nowrap; }
+td { padding: 8px 14px; border-bottom: 1px solid #eaeded; vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+td.mono, .mono { font-family: "Amazon Ember Mono", Menlo, Consolas, monospace; font-size: 12px; }
+a.enlace { color: #0972d3; text-decoration: none; }
+a.enlace:hover { text-decoration: underline; }
+.etiqueta { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 11px;
+  font-weight: 700; border: 1px solid; }
+.et.verde { color: #037f0c; border-color: #a6d9a8; background: #f2fcf3; }
+.et.azul { color: #0972d3; border-color: #a4c8f5; background: #f2f8ff; }
+.et.rojo { color: #b3261e; border-color: #eaa6a3; background: #fff6f5; }
+.et.gris { color: #5f6b7a; border-color: #d5dbdb; background: #f7f7f7; }
+.et.naranja { color: #8a4b08; border-color: #f5c08a; background: #fff8f0; }
+.pie { color: #5f6b7a; font-size: 11.5px; padding: 8px 14px; border-top: 1px solid #eaeded; }
+.nota { background: #fff; border: 1px solid #d5dbdb; border-left: 4px solid #0972d3;
+  border-radius: 8px; padding: 10px 14px; font-size: 12.5px; color: #16191f; margin-bottom: 14px; }
+.nota b { display: block; margin-bottom: 3px; }
+code { font-family: "Amazon Ember Mono", Menlo, Consolas, monospace; font-size: 12px;
+  background: #f4f4f4; padding: 1px 5px; border-radius: 3px; }
+</style></head>
+<body>
+<div class="barra">
+  <div class="aws">aws <span>Services</span></div>
+  <div class="servicios">☰ &nbsp; Todos los servicios</div>
+  <div class="buscador">Buscar en AWS (⌘K)</div>
+  <div class="der"><span class="region">N. Virginia ▾</span><span>?</span><span>🔔</span><span>▾</span></div>
+</div>
+<div class="migas">EC2 &nbsp;›&nbsp; <b>Instancias</b></div>
+<div class="cuerpo">
+  <div class="lateral"><div class="grupo">EC2</div><a class="activo">Instancias</a><a class="">Volúmenes</a><a class="">Direcciones IP</a><a class="">Grupos de seguridad</a><a class="">Key pairs</a></div>
+  <div class="principal">
+    <h1>Instancias</h1>
+    <p class="desc">Las instancias son máquinas virtuales que se ejecutan en la nube. Se cobran mientras están encendidas.</p>
+    
+<div class="nota"><b>Instancia de pruebas</b>
+El enunciado pide una instancia EC2 o VM y permite dejarla apagada si solo se usa para pruebas.
+Esta vive en la subred pública, su User Data instala Python y la AWS CLI, y publica la métrica
+<code>VmPruebasActiva</code> cada 15 minutos. Encenderla:
+<code>aws ec2 start-instances --instance-ids i-0e7aaac6695fb936f</code></div>
+<div class="caja">
+  <div class="cab"><span class="tit">Instancias</span><span class="cont">1 instancia(s)</span>
+    <div class="filtro"><span class="campo">🔍 Filtrar instancias</span></div></div>
+  <table><thead><tr><th>ID de instancia</th><th>Tipo</th><th>Estado</th><th>IP pública</th><th>IP privada</th><th>Estado</th><th>Perfil de instancia</th></tr></thead><tbody><tr><td><span class="enlace">i-0e7aaac6695fb936f</span></td><td>t3.micro</td><td><span class="etiqueta et.gris">stopped</span></td><td>18.206.138.221</td><td>10.20.0.154</td><td>stopped</td><td><span class="mono">academia-olimpo-ec2-role</span></td></tr></tbody></table>
+</div>
+<div class="caja">
+  <div class="cab"><span class="tit">Direcciones elásticas</span><span class="cont">1 asignada</span></div>
+  <table><thead><tr><th>Asignación</th><th>IP pública</th></tr></thead><tbody><tr><td><span class="mono">eipalloc-061b3fc1adee71283</span></td><td>18.206.138.221</td></tr><tr><td><span class="mono">eipalloc-085981e57a8d77acc</span></td><td>3.216.152.203</td></tr></tbody></table>
+</div>
+  </div>
+</div>
+</body></html>

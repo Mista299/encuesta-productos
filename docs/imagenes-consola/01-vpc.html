@@ -1,0 +1,99 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><style>
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: #f2f3f3; color: #16191f;
+  font-family: "Amazon Ember", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 13px; line-height: 1.45; -webkit-font-smoothing: antialiased;
+}
+.barra {
+  height: 40px; background: #232f3e; display: flex; align-items: center;
+  padding: 0 14px; gap: 14px; color: #fff;
+}
+.barra .aws { font-weight: 700; font-size: 19px; letter-spacing: .4px; color: #ff9900; }
+.barra .aws span { color: #fff; }
+.barra .servicios { font-size: 13px; color: #d5dbdb; display: flex; gap: 6px; align-items: center; }
+.barra .buscador {
+  flex: 1; max-width: 620px; background: #fff; color: #5f6b7a;
+  border-radius: 4px; padding: 5px 10px; font-size: 12px;
+}
+.barra .der { margin-left: auto; display: flex; align-items: center; gap: 16px; font-size: 12px; color: #d5dbdb; }
+.barra .der .region { font-weight: 700; color: #fff; }
+.migas { padding: 10px 20px 0; font-size: 12px; color: #5f6b7a; }
+.migas b { color: #16191f; font-weight: 700; }
+.cuerpo { display: flex; align-items: flex-start; padding: 6px 20px 20px; gap: 16px; }
+.lateral {
+  width: 208px; flex: 0 0 208px; background: #fff; border: 1px solid #d5dbdb;
+  border-radius: 8px; padding: 10px 0; font-size: 12.5px;
+}
+.lateral .grupo { padding: 8px 14px 4px; font-weight: 700; color: #5f6b7a; font-size: 11px;
+  text-transform: uppercase; letter-spacing: .5px; }
+.lateral a { display: block; padding: 5px 14px; color: #545b64; text-decoration: none; }
+.lateral a.activo { color: #0972d3; font-weight: 700; border-left: 3px solid #0972d3; padding-left: 11px; }
+.principal { flex: 1; min-width: 0; }
+h1 { font-size: 20px; margin: 4px 0 4px; font-weight: 700; }
+.desc { color: #5f6b7a; margin: 0 0 12px; max-width: 1000px; }
+.barra-botones { display: flex; gap: 8px; margin-bottom: 12px; }
+.btn { border: 1px solid #879596; background: #fff; border-radius: 2px; padding: 5px 13px;
+  font-size: 12.5px; color: #16191f; font-weight: 700; }
+.btn.primario { background: #0972d3; border-color: #0972d3; color: #fff; }
+.caja { background: #fff; border: 1px solid #d5dbdb; border-radius: 8px; margin-bottom: 14px; }
+.caja .cab { padding: 10px 14px; border-bottom: 1px solid #d5dbdb; display: flex;
+  align-items: center; gap: 10px; }
+.caja .cab .tit { font-weight: 700; font-size: 13.5px; }
+.caja .cab .cont { color: #5f6b7a; font-size: 12px; }
+.filtro { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+.filtro .campo { border: 1px solid #879596; border-radius: 2px; padding: 4px 9px; color: #808a92;
+  font-size: 12px; min-width: 250px; }
+table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+th { background: #fafafa; text-align: left; padding: 8px 14px; color: #5f6b7a;
+  font-weight: 700; font-size: 11.5px; text-transform: uppercase; letter-spacing: .4px;
+  border-bottom: 1px solid #d5dbdb; white-space: nowrap; }
+td { padding: 8px 14px; border-bottom: 1px solid #eaeded; vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+td.mono, .mono { font-family: "Amazon Ember Mono", Menlo, Consolas, monospace; font-size: 12px; }
+a.enlace { color: #0972d3; text-decoration: none; }
+a.enlace:hover { text-decoration: underline; }
+.etiqueta { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 11px;
+  font-weight: 700; border: 1px solid; }
+.et.verde { color: #037f0c; border-color: #a6d9a8; background: #f2fcf3; }
+.et.azul { color: #0972d3; border-color: #a4c8f5; background: #f2f8ff; }
+.et.rojo { color: #b3261e; border-color: #eaa6a3; background: #fff6f5; }
+.et.gris { color: #5f6b7a; border-color: #d5dbdb; background: #f7f7f7; }
+.et.naranja { color: #8a4b08; border-color: #f5c08a; background: #fff8f0; }
+.pie { color: #5f6b7a; font-size: 11.5px; padding: 8px 14px; border-top: 1px solid #eaeded; }
+.nota { background: #fff; border: 1px solid #d5dbdb; border-left: 4px solid #0972d3;
+  border-radius: 8px; padding: 10px 14px; font-size: 12.5px; color: #16191f; margin-bottom: 14px; }
+.nota b { display: block; margin-bottom: 3px; }
+code { font-family: "Amazon Ember Mono", Menlo, Consolas, monospace; font-size: 12px;
+  background: #f4f4f4; padding: 1px 5px; border-radius: 3px; }
+</style></head>
+<body>
+<div class="barra">
+  <div class="aws">aws <span>Services</span></div>
+  <div class="servicios">☰ &nbsp; Todos los servicios</div>
+  <div class="buscador">Buscar en AWS (⌘K)</div>
+  <div class="der"><span class="region">N. Virginia ▾</span><span>?</span><span>🔔</span><span>▾</span></div>
+</div>
+<div class="migas">VPC &nbsp;›&nbsp; <b>Sus VPC</b></div>
+<div class="cuerpo">
+  <div class="lateral"><div class="grupo">VPC</div><a class="activo">Sus VPC</a><a class="">Subnets</a><a class="">Route tables</a><a class="">Security groups</a><a class="">Network ACLs</a></div>
+  <div class="principal">
+    <h1>VPC</h1>
+    <p class="desc">Una VPC es una red virtual aislada dentro de la nube, con su propio rango de direcciones, tablas de ruteo y grupos de seguridad.</p>
+    
+<div class="nota"><b>Decisión de diseño</b>
+Sin NAT Gateway ni RDS: la Lambda vive fuera de la VPC y el proyecto no usa bases de datos
+de red privada. Eso ahorra unos 57 USD al mes.</div>
+<div class="caja">
+  <div class="cab"><span class="tit">Subnets</span><span class="cont">3 recursos</span>
+    <div class="filtro"><span class="campo">🔍 Filtrar subnets</span></div></div>
+  <table><thead><tr><th>Nombre</th><th>ID de subred</th><th>CIDR</th><th>Zona de disponibilidad</th><th>Tipo</th><th>Estado</th></tr></thead><tbody><tr><td>academia-olimpo-private-c</td><td><span class="mono">subnet-05ded42c52a6b928e</span></td><td>10.20.2.0/24</td><td>us-east-1c</td><td><span class="etiqueta et.azul">Privada</span></td><td>available</td></tr><tr><td>academia-olimpo-private-b</td><td><span class="mono">subnet-01cc296438b666fe4</span></td><td>10.20.1.0/24</td><td>us-east-1b</td><td><span class="etiqueta et.azul">Privada</span></td><td>available</td></tr><tr><td>academia-olimpo-public-a</td><td><span class="mono">subnet-02384771791ebf434</span></td><td>10.20.0.0/24</td><td>us-east-1a</td><td><span class="etiqueta et.verde">Pública</span></td><td>available</td></tr></tbody></table>
+  <div class="pie">Mostrando 3 subnets</div>
+</div>
+<div class="caja">
+  <div class="cab"><span class="tit">Grupos de seguridad</span><span class="cont">3 de 4</span></div>
+  <table><thead><tr><th>Nombre</th><th>ID</th><th>Descripción</th><th>Estado</th></tr></thead><tbody><tr><td>academia-olimpo-sg-db</td><td><span class="mono">sg-03475d49b7b1ef8c4</span></td><td>Reservado para una base de datos privada</td><td><span class="etiqueta et.verde">activo</span></td></tr><tr><td>academia-olimpo-sg-bot</td><td><span class="mono">sg-051c8c4331fb24f3a</span></td><td>Maquina virtual de pruebas (bot)</td><td><span class="etiqueta et.verde">activo</span></td></tr><tr><td>academia-olimpo-sg-lambda</td><td><span class="mono">sg-02319d744ad5fc7d3</span></td><td>Lambda API (sin ingress)</td><td><span class="etiqueta et.verde">activo</span></td></tr></tbody></table>
+</div>
+  </div>
+</div>
+</body></html>
