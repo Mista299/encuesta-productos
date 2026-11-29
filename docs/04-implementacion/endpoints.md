@@ -13,7 +13,7 @@ Contrato HTTP de la Lambda `academia-olimpo-api`, expuesta por Amazon API Gatewa
 | Lambda | `academia-olimpo-api` · Python 3.12 · 512 MB · timeout 30 s |
 | Handler | `lambda_api.handler.lambda_handler` |
 | Formato | JSON en entrada y salida; `Content-Type: application/json; charset=utf-8` |
-| Autenticación | **Ninguna**: todas las rutas son públicas (ver `docs/seguridad.md`) |
+| Autenticación | **Ninguna**: todas las rutas son públicas (ver `../09-seguridad/seguridad.md`) |
 
 El `apiId` se puede resolver siempre con:
 
@@ -35,7 +35,7 @@ aws apigatewayv2 get-apis --region us-east-1 \
 | `GET` | `/salud` | Sonda de disponibilidad | — | — | `200` `{"status","servicio","version"}` | Público, sin token. No toca datos |
 
 Ninguna ruta exige credenciales AWS ni token de aplicación: el control de acceso
-es la **origen** (CORS) y el **costo** por petición (ver `docs/seguridad.md`).
+es la **origen** (CORS) y el **costo** por petición (ver `../09-seguridad/seguridad.md`).
 
 ---
 

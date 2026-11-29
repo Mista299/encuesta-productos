@@ -17,7 +17,7 @@ propias en CloudWatch y un tablero de observabilidad.
 | Consola | https://us-east-1.console.aws.amazon.com |
 | API | `https://xhkf9qyfo7.execute-api.us-east-1.amazonaws.com` |
 | Frontend publicado | `https://dhceilu1rskq3.cloudfront.net/index.html` |
-| Dominio propio | `app.academia-olimpo.app` (pendiente de delegar el dominio, ver `docs/despliegue.md` §8) |
+| Dominio propio | `app.academia-olimpo.app` (pendiente de delegar el dominio, ver `docs/07-aws/despliegue.md` §8) |
 | Documento de diseño | [`ARQUITECTURA.md`](ARQUITECTURA.md) |
 
 ---
@@ -46,7 +46,7 @@ flowchart LR
 ```
 
 Detalle de los flujos en `ARQUITECTURA.md` §4 y en
-`docs/diagrama-flujo-datos.drawio`.
+`docs/02-arquitectura/diagrama-flujo-datos.drawio`.
 
 ---
 
@@ -54,7 +54,7 @@ Detalle de los flujos en `ARQUITECTURA.md` §4 y en
 
 Enunciado: `PROYECTO 2.pdf` (secciones "3 Requerimientos mínimos" y
 "4 Entregables"). El seguimiento detallado, con los comandos de verificación, está
-en [`docs/matriz-cumplimiento.md`](docs/matriz-cumplimiento.md).
+en [`docs/11-academico/matriz-cumplimiento.md`](docs/11-academico/matriz-cumplimiento.md).
 
 ### Requerimientos mínimos
 
@@ -73,10 +73,10 @@ en [`docs/matriz-cumplimiento.md`](docs/matriz-cumplimiento.md).
 
 | # | Entregable del PDF | Estado | Evidencia |
 |---|---|---|---|
-| ENT-1 | Documento técnico (descripción, arquitectura y diagrama, servicios y justificación, buenas prácticas, conclusiones) | **Cumplido** | `docs/documento-tecnico.md` (8 secciones) cubre las cinco subpartes del enunciado, con los dos diagramas de referencia. La IaC es `infra/template.yaml` (AWS SAM, 44 recursos), validada con `infra/validar-plantilla.py`. El contenido de arquitectura, servicios y flujos ya está resuelto en `ARQUITECTURA.md` |
-| ENT-2 | Diagrama de arquitectura en Draw.io (usuarios, red, funciones, almacenamiento y flujos) | **Cumplido** | `docs/diagrama-arquitectura.drawio` (+ `docs/diagrama-flujo-datos.drawio`) |
+| ENT-1 | Documento técnico (descripción, arquitectura y diagrama, servicios y justificación, buenas prácticas, conclusiones) | **Cumplido** | `docs/12-documento-tecnico/documento-tecnico.md` (8 secciones) cubre las cinco subpartes del enunciado, con los dos diagramas de referencia. La IaC es `infra/template.yaml` (AWS SAM, 44 recursos), validada con `infra/validar-plantilla.py`. El contenido de arquitectura, servicios y flujos ya está resuelto en `ARQUITECTURA.md` |
+| ENT-2 | Diagrama de arquitectura en Draw.io (usuarios, red, funciones, almacenamiento y flujos) | **Cumplido** | `docs/02-arquitectura/diagrama-arquitectura.drawio` (+ `docs/02-arquitectura/diagrama-flujo-datos.drawio`) |
 | ENT-3 | Repositorio con código de frontend y backend y archivos de IaC | **Parcial** | Frontend, backend, tests e IaC (`infra/template.yaml` + los 10 scripts de `infra/scripts/deploy/`) están en el disco, y el repositorio git está inicializado con un commit y su `.gitignore`. **Falta** el remoto y el `push` a GitHub/GitLab (acción manual del usuario) |
-| ENT-4 | Video demostrativo de 1 a 3 min | **Parcial** | Guion completo de producción en `docs/guion-video.md` (2:30 objetivo, reparto de roles, guion segundo a segundo, plan B). **Falta la grabación**: la hacen dos personas contra el proyecto desplegado |
+| ENT-4 | Video demostrativo de 1 a 3 min | **Parcial** | Guion completo de producción en `docs/11-academico/guion-video.md` (2:30 objetivo, reparto de roles, guion segundo a segundo, plan B). **Falta la grabación**: la hacen dos personas contra el proyecto desplegado |
 
 ---
 
@@ -124,21 +124,33 @@ encuesta-productos/
 ├── scripts/
 │   └── costos/estimar-costos.py  # estimación con la AWS Price List API
 └── docs/
-    ├── diagrama-arquitectura.drawio
-    ├── diagrama-flujo-datos.drawio
-    ├── documento-tecnico.md       # pendiente
-    ├── endpoints.md
-    ├── variables-entorno.md
-    ├── instalacion.md
-    ├── despliegue.md
-    ├── pruebas.md
-    ├── seguridad.md
-    ├── monitoreo.md
-    ├── matriz-cumplimiento.md
-    ├── guion-video.md
-    └── 10-costos/
-        ├── estimacion-costos.md
-        └── estimacion-costos.json
+    ├── README.md                        # índice de toda la documentación
+    ├── 02-arquitectura/                 # los diagramas
+    │   ├── diagrama-arquitectura.drawio  #   editable en Draw.io
+    │   ├── diagrama-arquitectura.png
+    │   ├── diagrama-arquitectura.svg
+    │   ├── diagrama-flujo-datos.drawio
+    │   ├── diagrama-flujo-datos.png
+    │   └── captura-panel.png
+    ├── 04-implementacion/              # cómo funciona el código
+    │   ├── endpoints.md
+    │   ├── variables-entorno.md
+    │   └── pruebas.md
+    ├── 07-aws/                         # todo lo de AWS
+    │   ├── instalacion.md
+    │   ├── despliegue.md
+    │   ├── configuracion.md
+    │   └── monitoreo.md
+    ├── 09-seguridad/
+    │   └── seguridad.md
+    ├── 10-costos/
+    │   ├── estimacion-costos.md         # el presupuesto mensual
+    │   └── estimacion-costos.json
+    ├── 11-academico/                   # lo que pide el enunciado
+    │   ├── matriz-cumplimiento.md
+    │   └── guion-video.md
+    └── 12-documento-tecnico/
+        └── documento-tecnico.md         # el entregable 1 del PDF
 ```
 
 ---
@@ -351,7 +363,7 @@ Y se abre <http://localhost:8000>. La CSP y el CORS permiten ese origen
 
 ### 5.4 Probar la Lambda sin AWS
 
-Ver `docs/instalacion.md` §5: los dobles de prueba del repositorio permiten
+Ver `docs/07-aws/instalacion.md` §5: los dobles de prueba del repositorio permiten
 invocar `lambda_handler` con un evento de API Gateway simulado, sin red y sin
 credenciales.
 
@@ -409,7 +421,7 @@ curl -s "$API_URL/salud"
 ```
 
 Guía completa, con verificación paso a paso, **deshacer el despliegue** y las
-decisiones de costo: [`docs/despliegue.md`](docs/despliegue.md).
+decisiones de costo: [`docs/07-aws/despliegue.md`](docs/07-aws/despliegue.md).
 
 ---
 
@@ -418,22 +430,28 @@ decisiones de costo: [`docs/despliegue.md`](docs/despliegue.md).
 | Documento | Contenido |
 |---|---|
 | [`ARQUITECTURA.md`](ARQUITECTURA.md) | Fuente de verdad: topología de red, servicios, contrato de la API, flujos de datos y mapa de requisitos |
-| [`docs/endpoints.md`](docs/endpoints.md) | Referencia completa de la API: método, ruta, parámetros, cuerpos, ejemplos de petición y respuesta, códigos de estado, CORS y permisos |
-| [`docs/variables-entorno.md`](docs/variables-entorno.md) | Todas las variables de entorno de las dos Lambdas y las constantes del frontend, con valor por defecto, obligatoriedad, efecto y cómo fijarlas en el despliegue |
-| [`docs/instalacion.md`](docs/instalacion.md) | Guía local: venv, dependencias, tests, cobertura, servidor del frontend y cómo invocar la Lambda en local sin AWS |
-| [`docs/despliegue.md`](docs/despliegue.md) | Despliegue paso a paso en AWS con los 10 scripts, verificación, **rollback** y decisiones de costo |
-| [`docs/pruebas.md`](docs/pruebas.md) | Cómo ejecutar pytest y la cobertura, qué cubre cada archivo de test y checklist manual end-to-end con los `curl` exactos |
-| [`docs/seguridad.md`](docs/seguridad.md) | Modelo de amenazas, controles implementados, limitaciones conocidas y cumplimiento de la Ley 1581 de 2012 |
-| [`docs/monitoreo.md`](docs/monitoreo.md) | Log groups, métricas propias y nativas, las 5 alarmas con su umbral y qué hacer ante cada una, dashboard y cómo verlos |
-| [`docs/matriz-cumplimiento.md`](docs/matriz-cumplimiento.md) | Seguimiento requisito por requisito del PDF con la evidencia verificada y las discrepancias detectadas |
+| [`docs/12-documento-tecnico/documento-tecnico.md`](docs/12-documento-tecnico/documento-tecnico.md) | **El documento técnico** (entregable 1 del PDF): qué hace la app, cómo está montada, qué servicios se elegieron y por qué, buenas prácticas, limitaciones y conclusiones |
+| [`docs/11-academico/matriz-cumplimiento.md`](docs/11-academico/matriz-cumplimiento.md) | Matriz de cumplimiento: cada requisito del PDF con su estado, la evidencia y lo que falta |
+| [`docs/11-academico/guion-video.md`](docs/11-academico/guion-video.md) | Guion de producción para grabar el video demostrativo entre dos personas |
+| [`docs/02-arquitectura/diagrama-arquitectura.drawio`](docs/02-arquitectura/diagrama-arquitectura.drawio) | Diagrama de arquitectura editable (+ PNG y SVG), con la explicación de cada paso |
+| [`docs/README.md`](docs/README.md) | Índice de toda la documentación |
+| [`docs/04-implementacion/endpoints.md`](docs/04-implementacion/endpoints.md) | Referencia completa de la API: método, ruta, parámetros, cuerpos, ejemplos de petición y respuesta, códigos de estado, CORS y permisos |
+| [`docs/04-implementacion/variables-entorno.md`](docs/04-implementacion/variables-entorno.md) | Todas las variables de entorno de las dos Lambdas y las constantes del frontend, con valor por defecto, obligatoriedad, efecto y cómo fijarlas en el despliegue |
+| [`docs/07-aws/instalacion.md`](docs/07-aws/instalacion.md) | Guía local: venv, dependencias, tests, cobertura, servidor del frontend y cómo invocar la Lambda en local sin AWS |
+| [`docs/07-aws/configuracion.md`](docs/07-aws/configuracion.md) | Qué se puede cambiar del proyecto y cómo: la URL de la API, los catálogos, los límites de validación, el dominio propio, los logs y las alarmas |
+| [`docs/07-aws/despliegue.md`](docs/07-aws/despliegue.md) | Despliegue paso a paso en AWS con los 10 scripts, verificación, **rollback** y decisiones de costo |
+| [`docs/04-implementacion/pruebas.md`](docs/04-implementacion/pruebas.md) | Cómo ejecutar pytest y la cobertura, qué cubre cada archivo de test y checklist manual end-to-end con los `curl` exactos |
+| [`docs/09-seguridad/seguridad.md`](docs/09-seguridad/seguridad.md) | Modelo de amenazas, controles implementados, limitaciones conocidas y cumplimiento de la Ley 1581 de 2012 |
+| [`docs/07-aws/monitoreo.md`](docs/07-aws/monitoreo.md) | Log groups, métricas propias y nativas, las 5 alarmas con su umbral y qué hacer ante cada una, dashboard y cómo verlos |
+| [`docs/11-academico/matriz-cumplimiento.md`](docs/11-academico/matriz-cumplimiento.md) | Seguimiento requisito por requisito del PDF con la evidencia verificada y las discrepancias detectadas |
 | [`docs/10-costos/estimacion-costos.md`](docs/10-costos/estimacion-costos.md) | Estimación de costo mensual generada con la AWS Price List API |
-| `docs/diagrama-arquitectura.drawio` | Diagrama de arquitectura en Draw.io (usuarios, red, funciones, almacenamiento y flujos) |
-| `docs/diagrama-flujo-datos.drawio` | Detalle de los flujos de datos |
+| `docs/02-arquitectura/diagrama-arquitectura.drawio` | Diagrama de arquitectura en Draw.io (usuarios, red, funciones, almacenamiento y flujos) |
+| `docs/02-arquitectura/diagrama-flujo-datos.drawio` | Detalle de los flujos de datos |
 
 ### Video demostrativo
 
 El video de 1 a 3 minutos que pide el enunciado **se graba siguiendo
-[`docs/guion-video.md`](docs/guion-video.md)**: es el guion técnico de
+[`docs/11-academico/guion-video.md`](docs/11-academico/guion-video.md)**: es el guion técnico de
 producción (ficha técnica, reparto de roles de las dos personas que graban,
 desglose segundo a segundo con el texto exacto a decir y la acción exacta en
 pantalla, ajustes de tiempo y plan B). El guion exige grabar contra el
@@ -457,13 +475,13 @@ Verificado con AWS CLI el **28/11/2026 23:45 UTC** sobre la cuenta
 | EC2 `t3.micro` | Creada y **apagada** (el PDF lo permite) |
 | Route 53 + ACM | Zona creada; el certificado sigue `PENDING_VALIDATION` porque el dominio `academia-olimpo.app` **no está registrado** en un registrador |
 
-Pendientes (detalle en `docs/despliegue.md` §8 y `docs/matriz-cumplimiento.md`):
+Pendientes (detalle en `docs/07-aws/despliegue.md` §8 y `docs/11-academico/matriz-cumplimiento.md`):
 
 1. Delegar `academia-olimpo.app` en un registrador para que ACM emita el
    certificado y se active el alias propio.
 2. Crear el repositorio en GitHub o GitLab y hacer el `push` (el repositorio
    local ya está inicializado y con un commit).
-3. Grabar el video con el guion de `docs/guion-video.md`.
+3. Grabar el video con el guion de `docs/11-academico/guion-video.md`.
 4. Tomar el pantallazo de la calculadora de costos (los pasos y los valores
    están en `docs/10-costos/estimacion-costos.md`).
 
@@ -472,5 +490,5 @@ Resueltos desde la última revisión:
 - `01-vpc.sh` y `10-verificacion.sh` ya están escritos; este último da 0 fallos.
 - La distribución de CloudFront ya tiene `DefaultRootObject: "index.html"` y una
   CloudFront Function que sirve `index.html` en la raíz: `GET /` devuelve `200`.
-- `docs/documento-tecnico.md` y `infra/template.yaml` ya están escritos.
+- `docs/12-documento-tecnico/documento-tecnico.md` y `infra/template.yaml` ya están escritos.
 - El repositorio git está inicializado, con su `.gitignore` y su commit.

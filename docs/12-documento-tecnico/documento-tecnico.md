@@ -36,8 +36,8 @@ evitarlos es la forma más sencilla de cumplir.
 
 ## 2. Cómo está montado
 
-El diagrama completo está en `docs/diagrama-arquitectura.drawio` (y en PNG).
-El flujo de datos paso a paso está en `docs/diagrama-flujo-datos.drawio`.
+El diagrama completo está en `../02-arquitectura/diagrama-arquitectura.drawio` (y en PNG).
+El flujo de datos paso a paso está en `../02-arquitectura/diagrama-flujo-datos.drawio`.
 
 ### El camino de un voto
 
@@ -291,4 +291,4 @@ bash 09-frontend.sh     # subir el sitio e invalidar la caché
 bash 10-verificacion.sh # comprobar que todo responde
 ```
 
-La guía completa, con el detalle de cada paso, está en `docs/despliegue.md`.
+La guía completa, con el detalle de cada paso, está en `../07-aws/despliegue.md`.

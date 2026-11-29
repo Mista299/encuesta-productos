@@ -326,7 +326,7 @@ echo "$API_URL"     # https://xhkf9qyfo7.execute-api.us-east-1.amazonaws.com
 
 Crea el topic SNS `academia-olimpo-alarmas`, las 5 alarmas y el dashboard
 `academia-olimpo-dashboard`, y publica una primera datapoint de las métricas
-propias para que el tablero no arranque vacío. Detalle en `docs/monitoreo.md`.
+propias para que el tablero no arranque vacío. Detalle en `monitoreo.md`.
 
 ### 08 — EC2 (`08-ec2.sh`)
 

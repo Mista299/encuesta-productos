@@ -352,5 +352,5 @@ backend/
 | `botocore.exceptions.ClientError: InvalidClientTokenId` al ejecutar la Lambda local | Se intentó publicar métricas con credenciales reales o falsas | Sustituir `metricas._cloudwatch` por `ClienteCloudWatchFalso()` (ver §5.1) |
 | `NoRegionError` | Falta la región para construir el cliente | `export AWS_DEFAULT_REGION=us-east-1` |
 | La página en `http://localhost:8000` carga pero no llama a la API | `API_BASE` sigue con `REEMPLAZAR` | Sustituir la constante en `frontend/js/config.js` (§4) |
-| El navegador bloquea la petición por CORS | Origen no permitido | Solo están `http://localhost:8000`, `http://localhost:8099` y `https://app.academia-olimpo.app` (ver `docs/endpoints.md` §8) |
+| El navegador bloquea la petición por CORS | Origen no permitido | Solo están `http://localhost:8000`, `http://localhost:8099` y `https://app.academia-olimpo.app` (ver `../04-implementacion/endpoints.md` §8) |
 | `pytest: command not found` | Entorno virtual sin activar | `source .venv/bin/activate` |

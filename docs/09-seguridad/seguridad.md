@@ -102,7 +102,7 @@ frontend) y cifrado en reposo SSE-S3.
 - CloudFront con `ViewerProtocolPolicy: redirect-to-https`: cualquier petición
   por HTTP se responde con una redirección 301 a HTTPS.
 - `MinimumProtocolVersion: TLSv1.2_2021` en el certificado ACM del dominio
-  propio (cuando se emita, ver `docs/despliegue.md` §8).
+  propio (cuando se emita, ver `../07-aws/despliegue.md` §8).
 - La API Gateway también sirve solo por HTTPS (`https://…execute-api…`).
 - La CSP del frontend fija `default-src 'self'`, sin CDN ni recursos externos.
 
@@ -300,7 +300,7 @@ se añada autenticación.
 | `GET /votos` y `GET /resultados` leen con `Scan` | Con volúmenes grandes el costo y la latencia crecen; no hay paginación por cursor |
 | El usuario de AWS tiene `AdministratorAccess` | Todo el proyecto se apoya en una sola credencial muy privilegiada. Lo correcto sería un rol por persona y políticas de despliegue acotadas |
 | La IP del administrador está fijada en el código | `190.68.203.61/32` está en `common.sh` y en el SG: si cambia la IP de salida, hay que actualizar el SG |
-| El dominio `academia-olimpo.app` no está registrado | El certificado ACM sigue `PENDING_VALIDATION` y el alias propio no se activa (ver `docs/despliegue.md` §8) |
+| El dominio `academia-olimpo.app` no está registrado | El certificado ACM sigue `PENDING_VALIDATION` y el alias propio no se activa (ver `../07-aws/despliegue.md` §8) |
 | El topic SNS de alarmas no tiene suscriptores | Las alarmas se ven en la consola, pero no llega ningún correo |
 
 ---

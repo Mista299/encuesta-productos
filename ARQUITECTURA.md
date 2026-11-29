@@ -170,12 +170,12 @@ encuesta-productos/
 │   └── scripts/deploy/*.sh     # los mismos recursos, creados con AWS CLI
 ├── scripts/costos/estimar-costos.py
 └── docs/
-    ├── diagrama-arquitectura.drawio (+ .png/.svg)
-    ├── documento-tecnico.md
-    ├── endpoints.md · variables-entorno.md · instalacion.md · despliegue.md
-    ├── pruebas.md · seguridad.md · monitoreo.md
+    ├── docs/02-arquitectura/diagrama-arquitectura.drawio (+ .png/.svg)
+    ├── docs/12-documento-tecnico/documento-tecnico.md
+    ├── docs/04-implementacion/endpoints.md · docs/04-implementacion/variables-entorno.md · docs/07-aws/instalacion.md · docs/07-aws/despliegue.md
+    ├── docs/04-implementacion/pruebas.md · docs/09-seguridad/seguridad.md · docs/07-aws/monitoreo.md
     ├── 10-costos/estimacion-costos.md
-    └── guion-video.md
+    └── docs/11-academico/guion-video.md
 ```
 
 ---
@@ -196,7 +196,7 @@ encuesta-productos/
 | Flujo formulario → API → almacenamiento → respuesta | §4.1 |
 | Métricas básicas en CloudWatch | 2 métricas propias + nativas de Lambda + dashboard |
 | Screenshot de la calculadora de costos | `docs/10-costos/estimacion-costos.md` + `scripts/costos/estimar-costos.py` (AWS Price List API) + guía del screenshot |
-| Documento técnico | `docs/documento-tecnico.md` |
-| Diagrama de arquitectura (Draw.io) | `docs/diagrama-arquitectura.drawio` (+ PNG) |
+| Documento técnico | `docs/12-documento-tecnico/documento-tecnico.md` |
+| Diagrama de arquitectura (Draw.io) | `docs/02-arquitectura/diagrama-arquitectura.drawio` (+ PNG) |
 | Repositorio con código de frontend, backend e IaC | este repo + `infra/template.yaml` + `infra/scripts/deploy/*.sh` |
-| Video demostrativo 1–3 min | `docs/guion-video.md` (guion para dos personas) |
+| Video demostrativo 1–3 min | `docs/11-academico/guion-video.md` (guion para dos personas) |

@@ -166,7 +166,7 @@ API simulada local), basta reescribir la constante a mano.
 > **Advertencia sobre `aws s3 sync --delete`:** borra del bucket los objetos que no
 > estén en `frontend/`, y eso incluye `subidas/productos.csv`, que es el CSV del
 > catálogo cargado en DynamoDB. Si el catálogo ya estaba cargado, hay que volver
-> a subir el CSV después de la sincronización (ver `docs/pruebas.md`, caso 11).
+> a subir el CSV después de la sincronización (ver `pruebas.md`, caso 11).
 
 ### Desarrollo local
 
