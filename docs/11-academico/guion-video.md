@@ -13,9 +13,10 @@
 > puede grabar de una.
 >
 > **Un ajuste importante:** el sitio se abre en
-> `https://dhceilu1rskq3.cloudfront.net`, no en `app.academia-olimpo.app`. El
-> dominio propio todavía no está registrado en un registrador, así que no
-> resuelve; el de CloudFront sí, y es el mismo sitio.
+> `https://dhceilu1rskq3.cloudfront.net`. La zona de Route 53 del proyecto es
+> `encuesta-cloud.app`, pero mientras el dominio no esté delegado en un
+> registrador no resuelve en el DNS público; la dirección de CloudFront sí, y
+> es el mismo sitio.
 >
 > **Fuente de verdad de nombres, IDs y rutas:** `ARQUITECTURA.md`.
 
@@ -66,9 +67,9 @@
 **Frases de apoyo que dice Persona B (en negrita en la tabla del desglose):**
 
 1. "Todo está montado con servicios de AWS."
-2. "Y acá está el certificado TLS, el de ACM."
+2. "Y la zona de Route 53, con el registro que apunta a la distribución."
 3. "La tabla está en modo on-demand, así que no pagamos capacidad reservada."
-4. "El costo mensual estimado es de cuarenta y dos dólares con la instancia apagada."
+4. "El presupuesto es de trece dólares con la instancia encendida, y de seis con la apagada, que es como queda."
 
 **Quién hace qué, en una frase:** *A* cuenta lo que está pasando y mueve el mouse;
 *B* ejecuta los comandos, escribe en el formulario y cuida el reloj de la toma.
@@ -104,9 +105,11 @@ curl -s -X POST "$API/votos" -H 'Content-Type: application/json' \
 ### 3.2 Comprobaciones previas
 
 ```bash
-# 1. El dominio resuelve y responde
-dig +short app.academia-olimpo.app
-curl -sI https://app.academia-olimpo.app | head -5
+# 1. El sitio responde por el dominio de CloudFront
+curl -sI https://dhceilu1rskq3.cloudfront.net | head -5
+# La zona de Route 53 del proyecto (app.encuesta-cloud.app -> CloudFront)
+aws route53 list-resource-record-sets --hosted-zone-id Z061278328ZW7E6A555OO \
+  --query 'ResourceRecordSets[?Type==`A`].{Nombre:Name,Destino:AliasTarget.DNSName}' --output table
 
 # 2. La API responde
 curl -s "$API/salud"; echo
@@ -139,7 +142,7 @@ P-003,Silla de oficina
 - Second Monitor: una pantalla con la consola AWS, otra con el navegador y la
   terminal, y la captura en modo "ventana" o "monitor".
 - Pestañas abiertas y ya cargadas: consola AWS, pestaña del navegador con
-  `https://app.academia-olimpo.app`, terminal en `~/video`, y OBS.
+  `https://dhceilu1rskq3.cloudfront.net`, terminal en `~/video`, y OBS.
 - Notificaciones del sistema y del celular silenciadas. Teléfono en modo avión.
 - Fondo de escritorio limpio (nada de notas con datos de la cuenta).
 - Grabación de **audio de respaldo** por separado con el micrófono de cada
@@ -171,9 +174,9 @@ cámara de las personas encuadradas), *primer plano* (zoom a un dato), *split*
 | 1 | 0:00-0:03 | 0:08 | split: pantalla de la consola AWS desenfocada de fondo, rótulo del proyecto abajo a la izquierda | A | "Les presento EncuestaCloud: una aplicación web para registrar y comparar opiniones sobre productos." | Se abre la toma. Fondo: la consola de AWS con la lista de servicios, fuera de foco. Entra el rótulo "EncuestaCloud · us-east-1 · cuenta 914800441079". |
 | 2 | 0:03-0:08 | 0:08 | plano medio (cámara de las dos personas) | B | "Todo está montado con servicios de AWS. En dos minutos y medio les muestro el flujo completo, desde el voto hasta el dato guardado." | B ajusta el encuadre de la webcam: las dos personas, hombro con hombro, mirando a cámara. |
 | 3 | 0:08-0:12 | 0:22 | pantalla completa | A | "El frontend es una página estática y vive en un bucket de S3 que es privado." | A abre la consola AWS, servicio **S3**, y hace clic en el bucket `academia-olimpo-frontend`. En "Permisos" se lee "Acceso público: bloqueado". |
-| 4 | 0:12-0:16 | 0:22 | pantalla completa | A | "CloudFront es el que lo publica, con un Origin Access Control, y el dominio propio lo resuelve con Route 53." | A abre **CloudFront** → distribución `academia-olimpo` → pestaña "Orígenes" y luego "Nombres de dominio alternativos". Se ve el origen S3 con OAC y el alias `app.academia-olimpo.app`. |
-| 5 | 0:16-0:19 | 0:22 | primer plano | B | "Y acá está el certificado TLS, el de ACM, para que todo entre por HTTPS." | Zoom a la fila del certificado en CloudFront (o, si no se ve, a la zona alojada en Route 53 con el registro tipo A hacia CloudFront). |
-| 6 | 0:19-0:22 | 0:22 | pantalla completa | B | "Vamos a la aplicación por el dominio, sin meternos con direcciones IP." | B toma el control del teclado: en una pestaña nueva escribe `https://app.academia-olimpo.app` y presiona Enter. El formulario empieza a cargar. |
+| 4 | 0:12-0:16 | 0:22 | pantalla completa | A | "CloudFront es el que lo publica, con un Origin Access Control, y el dominio de Route 53 lo reson Route 53." | A abre **CloudFront** → distribución `academia-olimpo` → pestaña "Orígenes" y luego "Nombres de dominio alternativos". Se ve el origen S3 con OAC y el alias `app.academia-olimpo.app`. |
+| 5 | 0:16-0:19 | 0:22 | primer plano | B | "Y la zona de Route 53, con el registro que apunta a la distribución." | Zoom a la fila de la zonaicado en CloudFront (o, si no se ve, a la zona alojada en Route 53 con el registro tipo A hacia CloudFront). |
+| 6 | 0:19-0:22 | 0:22 | pantalla completa | B | "Vamos a la aplicación por su dirección pública, que es la de CloudFront." | B toma el control del teclado: en una pestaña nueva escribe `https://app.academia-olimpo.app` y presiona Enter. El formulario empieza a cargar. |
 | 7 | 0:22-0:26 | 0:48 | pantalla completa | A | "Acá está el panel de la encuesta. Voy a registrar un voto de verdad, como lo haría cualquier persona." | El formulario queda cargado: selector de producto (alimentado por `GET /catalogo`), escala de puntaje del 1 al 5, campo de comentario con contador de 300 caracteres y botón "Enviar voto". |
 | 8 | 0:26-0:31 | 0:48 | primer plano del formulario | A | "Elijo un producto, le pongo cinco de cinco y escribo un comentario." | B abre el selector de producto y elige "Teclado mecanico". B hace clic en la opción **5** de la escala de puntaje. B escribe en el comentario: `El switch es rapidísimo y el teclado suena muy bien`. |
 | 9 | 0:31-0:36 | 0:48 | primer plano | A | "Cuando le doy enviar, la petición sale del navegador, entra por API Gateway y la Lambda la guarda en DynamoDB." | B hace clic en **"Enviar voto"**. B abre el panel de red del navegador (`F12` → pestaña *Network*) y deja visible la fila `POST /votos` con estado **201**. |
@@ -199,7 +202,7 @@ cámara de las personas encuadradas), *primer plano* (zoom a un dato), *split*
 | 29 | 2:13-2:17 | 2:22 | pantalla completa | A | "La Lambda leyó el CSV y escribió cada producto en la tabla de catálogo." | A abre **DynamoDB** → `academia-olimpo-catalogo` → "Explorar elementos". Se ven los tres productos del CSV. |
 | 30 | 2:17-2:22 | 2:22 | pantalla completa | B | "Y en la aplicación el selector ya trae los productos nuevos, sin tocar el código." | B vuelve al navegador, recarga la página (`F5`) y abre el selector de producto: aparecen los productos nuevos. |
 | 31 | 2:22-2:27 | 2:30 | split: formulario a la izquierda, consola a la derecha | A | "Para cerrar: front-end en S3 publicado con CloudFront y dominio propio, back-end serverless con API Gateway y Lambda, datos en DynamoDB, red y seguridad con VPC e IAM, y monitoreo con métricas, alarmas y dashboard." | Split-screen: a la izquierda el formulario con la confirmación del voto, a la derecha la consola de AWS. |
-| 32 | 2:27-2:30 | 2:30 | plano medio (cámara de las dos personas) | B | "El costo mensual estimado es de cuarenta y dos dólares con la instancia apagada. Gracias." | Vuelve el plano de la webcam con las dos personas. Cierre. Se deja 1 segundo de silencio limpio. |
+| 32 | 2:27-2:30 | 2:30 | plano medio (cámara de las dos personas) | B | "El presupuesto es de trece dólares con la instancia encendida, y de seis con la apagada, que es como queda. Gracias." | Vuelve el plano de la webcam con las dos personas. Cierre. Se deja 1 segundo de silencio limpio. |
 
 **Totales por bloque:**
 
@@ -243,7 +246,7 @@ Se recortan en este orden, de menos a más importante. Cada corte recupera entre
 | 2 | Fila 21 (la pantalla de métricas propias) | 5 s | Se va directo de las alarmas al dashboard (fila 23). |
 | 3 | Fila 18 (los logs de la Lambda) | 6 s | Se salta a DynamoDB. Los logs se mencionan de palabra en la fila 17. |
 | 4 | Fila 29 (la tabla de catálogo en DynamoDB) | 4 s | Se muestra solo el log "catalogo actualizado productos=3" y el selector del navegador (fila 30). |
-| 5 | Fila 5 (el certificado ACM) | 3 s | El certificado ya se ve de fondo en la fila 4. |
+| 5 | Fila 5 (la zona de Route 53) | 3 s | La zona ya se ve de fondo en la fila 4. |
 | 6 | Fila 24 (el detalle de las subredes) | 5 s | Se muestra la VPC y de una vez la EC2 apagada. |
 | 7 | Fila 2 (la intervención de apertura de B) | 5 s | La apertura queda solo con la voz de A. |
 | — | **Último recurso:** la fila 30 (el selector del navegador con los productos nuevos) | 5 s | El bloque 8 termina mostrando el log de la Lambda. |
@@ -310,7 +313,7 @@ Se sigue esta lista de chequeo, en este orden:
    y se corrige el despliegue antes de seguir.
 4. **Si devolvió 5xx o "Failed to fetch"**, lo más probable es CORS: el
    `allowedOrigins` del API Gateway debe incluir **exactamente**
-   `https://app.academia-olimpo.app`. Se abre el formulario con esa URL exacta
+   `https://dhceilu1rskq3.cloudfront.net`. Se abre el formulario con esa URL exacta
    (no con la URL de CloudFront cruda, no con `http://localhost:8000`).
 5. **Plan de último recurso, y funciona:** registrar el voto desde la terminal,
    que usa la misma API y produce exactamente el mismo item:
@@ -329,8 +332,8 @@ Se sigue esta lista de chequeo, en este orden:
 
 | Falla | Qué hacer |
 |---|---|
-| El dominio no resuelve | `dig +short app.academia-olimpo.app`; si sale vacío, se usa la URL de la distribución de CloudFront y se explica que el alias de Route 53 se agrega al final. |
-| El certificado no aparece en CloudFront | Se muestra el certificado en ACM (`aws acm describe-certificate`) o se pasa al bloque siguiente sin zoom. |
+| El dominio no resuelve | `dig +short app.encuesta-cloud.app`; si sale vacío, se usa la URL de la distribución de CloudFront y se explica que el alias de Route 53 se agrega al final. |
+| La zona de Route 53 no aparece | Se muestra con `aws route53 list-resource-record-sets --hosted-zone-id Z061278328ZW7E6A555OO` o se pasa al bloque siguiente sin zoom. |
 | El CSV no dispara la Lambda | Se revisa el disparador (`aws lambda get-function-configuration` no lo muestra; usar la consola → "Disparadores"). Si el objeto no quedó en `subidas/`, se sube de nuevo: `aws s3 cp productos.csv s3://academia-olimpo-frontend/subidas/productos.csv`. Si el evento no llega, se invoca la Lambda a mano con el evento de ejemplo, se lo dice en off y se sigue. |
 | El dashboard sale vacío | Se refresca (las métricas tardan hasta un par de minutos en aparecer) y, si sigue vacío, se muestran las alarmas y los logs, que sí tienen datos. |
 | Alguien mete el mouse y se pierde el foco | El mouse solo lo maneja Persona A; B no toca el mouse durante la toma salvo en las filas 27 y 30. |
