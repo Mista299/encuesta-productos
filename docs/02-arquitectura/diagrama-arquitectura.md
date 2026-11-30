@@ -12,6 +12,7 @@ exportadas.
 | `diagrama-flujo-datos.png` | El diagrama de flujo como imagen (4 633 × 2 625 px) |
 | `diagrama-flujo-datos.svg` | El diagrama de flujo como vector |
 | `captura-panel.png` | Captura del panel funcionando en el navegador |
+| **`diagramas.pdf`** | **Los dos diagramas en PDF** (horizontal, una por página, en vector) — el entregable 2 del enunciado |
 
 ---
 

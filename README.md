@@ -433,6 +433,7 @@ decisiones de costo: [`docs/07-aws/despliegue.md`](docs/07-aws/despliegue.md).
 | Documento | Contenido |
 |---|---|
 | [`ARQUITECTURA.md`](ARQUITECTURA.md) | Fuente de verdad: topología de red, servicios, contrato de la API, flujos de datos y mapa de requisitos |
+| [**PDF de los diagramas**](docs/02-arquitectura/diagramas.pdf) | El entregable 2 del PDF: los dos diagramas en vector (texto seleccionable), una página por diagrama, en horizontal |
 | [**PDF del documento técnico**](docs/12-documento-tecnico/documento-tecnico.pdf) | **El entregable 1 del PDF, listo para entregar:** 26 páginas con portada institucional UdeA, índice, los 2 diagramas de arquitectura, 11 recreaciones de la consola de AWS con datos reales y el apéndice con todos los comandos de la AWS CLI |
 | [`docs/12-documento-tecnico/documento-tecnico.md`](docs/12-documento-tecnico/documento-tecnico.md) | El mismo documento en Markdown (fuente del PDF): qué hace la app, cómo está montada, qué servicios se elegieron y por qué, buenas prácticas, limitaciones y conclusiones |
 | [`docs/11-academico/matriz-cumplimiento.md`](docs/11-academico/matriz-cumplimiento.md) | Matriz de cumplimiento: cada requisito del PDF con su estado, la evidencia y lo que falta |
