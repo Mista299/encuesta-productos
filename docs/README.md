@@ -19,7 +19,8 @@ para que se entienda de un vistazo qué es qué.
 |---|---|
 | [Documento técnico](12-documento-tecnico/documento-tecnico.md) | El entregable 1 del PDF: qué hace la app, cómo está montada, qué servicios se eligieron y por qué, buenas prácticas, limitaciones y conclusiones |
 | [Matriz de cumplimiento](11-academico/matriz-cumplimiento.md) | Requisito por requisito del PDF, con la evidencia y lo que falta |
-| [Guion del video](11-academico/guion-video.md) | Guion de producción para grabar el video demostrativo entre dos personas |
+| [**Guion del video (PDF)**](11-academico/guion-video.pdf) | El guion en PDF, listo para imprimir y tener a mano durante la grabación |
+| [Guion del video](11-academico/guion-video.md) | El mismo guion en Markdown, editable |
 | [Referencia de la API](04-implementacion/endpoints.md) | Cada ruta, con ejemplos de petición y respuesta reales |
 | [Variables de entorno](04-implementacion/variables-entorno.md) | Qué variable existe, para qué y cómo se fija |
 | [Guía de pruebas](04-implementacion/pruebas.md) | Cómo ejecutar la suite y checklist de pruebas manuales |
