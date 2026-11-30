@@ -436,7 +436,7 @@ decisiones de costo: [`docs/07-aws/despliegue.md`](docs/07-aws/despliegue.md).
 | [**PDF del documento técnico**](docs/12-documento-tecnico/documento-tecnico.pdf) | **El entregable 1 del PDF, listo para entregar:** 26 páginas con portada institucional UdeA, índice, los 2 diagramas de arquitectura, 11 recreaciones de la consola de AWS con datos reales y el apéndice con todos los comandos de la AWS CLI |
 | [`docs/12-documento-tecnico/documento-tecnico.md`](docs/12-documento-tecnico/documento-tecnico.md) | El mismo documento en Markdown (fuente del PDF): qué hace la app, cómo está montada, qué servicios se elegieron y por qué, buenas prácticas, limitaciones y conclusiones |
 | [`docs/11-academico/matriz-cumplimiento.md`](docs/11-academico/matriz-cumplimiento.md) | Matriz de cumplimiento: cada requisito del PDF con su estado, la evidencia y lo que falta |
-| [**PDF del guion de video**](docs/11-academico/guion-video.pdf) | El guion en PDF (19 págs, formato UdeA) para tener a mano mientras graban: ficha técnica, reparto de roles, desglose segundo a segundo, textos literales y plan B |
+| [**Libreto del video (PDF)**](docs/11-academico/guion-video.pdf) | Solo lo que se dice, en orden: primero todo Persona A y después todo Persona B. 2 páginas para leer en voz alta mientras graban |
 | [`docs/11-academico/guion-video.md`](docs/11-academico/guion-video.md) | El mismo guion en Markdown (editable) |
 | [`docs/02-arquitectura/diagrama-arquitectura.drawio`](docs/02-arquitectura/diagrama-arquitectura.drawio) | Diagrama de arquitectura editable (+ PNG y SVG), con la explicación de cada paso |
 | [`docs/README.md`](docs/README.md) | Índice de toda la documentación |
